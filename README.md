@@ -8,7 +8,7 @@ a little drifting candle-lit dust.
 It's a plain HTML, CSS and JavaScript web app: no framework, no build step and no
 logins. Everything is meant to be read and tweaked by hand.
 
-**Status:** Phase 1 (app shell) is complete. Phase 2 is in progress: weather is done, countdowns are next.
+**Status:** Phases 1 (app shell) and 2 (weather and countdowns) are complete. The calendar is next.
 
 ---
 
@@ -17,9 +17,9 @@ logins. Everything is meant to be read and tweaked by hand.
 | Feature | Status |
 |---|---|
 | **App shell**: gold-framed live clock and date, wax-seal navigation, night-stone background, candle glow, dust motes | ✅ Built |
-| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | 🟡 Layout built; Weather is live, the others show sample content |
+| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | 🟡 Weather and Countdowns are live; Events and Groceries show sample content |
 | **Weather**: current °F and conditions, today's high/low, 3-day forecast, hand-drawn icons, works offline | ✅ Built |
-| **Countdowns** | ⏳ Phase 2 |
+| **Countdowns**: the next 3 on Today ("12 days until 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
 | **Calendar**: view-only iCloud calendar through a small Cloudflare proxy | ⏳ Phase 3 |
 | **Grocery list**: add, check off and clear by touch | ⏳ Phase 4 |
 | **Photo slideshow**: photos uploaded on the tablet, stored on the tablet | ⏳ Phase 5 |
@@ -117,7 +117,8 @@ the-portal/
 ├── css/
 │   ├── theme.css           The design system: colors, fonts, spacing, cards, seals, nav, ambient effects
 │   └── views/
-│       └── today.css       "Today at a glance" grid
+│       ├── today.css       "Today at a glance" grid and its cards
+│       └── countdowns.css  The full-screen countdown editor
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
 │   ├── config.js           Your settings: location, temperature unit, refresh times
@@ -129,6 +130,8 @@ the-portal/
 │   └── features/
 │       ├── clock.js        Live clock and date
 │       ├── weather.js      Weather card (Open-Meteo), refresh + offline cache
+│       ├── countdowns.js   Countdown data + the Today card
+│       ├── countdowns-panel.js  Full-screen add/edit/delete editor
 │       └── ambient.js      Drifting dust motes
 └── assets/
     ├── icons/              App icon (SVG source + PNGs for home screens)
@@ -156,6 +159,18 @@ Planned additions are listed in `CLAUDE.md`: `js/lib/` helpers, more features,
   Wi-Fi comes back. If it can't connect, the card keeps showing the last
   forecast with an **Offline** tag. If nothing has been saved yet, it shows a
   friendly message and retries every 5 minutes.
+- **Countdowns:**
+  - **Opening the editor:** tap the Countdowns card. The left side lists every
+    countdown; tap one to edit it, or tap **+ New countdown**.
+  - **Fields:** a title, a date (the tablet's own date picker) and an optional
+    emoji. Pick one of the quick emoji or type any other in the box.
+  - **Deleting:** it takes a second tap within 3 seconds, so a stray touch
+    can't remove anything.
+  - **Past countdowns:** they disappear from Today the day after, and stay
+    (faded) in the editor so you can re-date or delete them.
+  - **Day changes:** the card updates itself at midnight.
+  - **Quick emoji:** to change the list, edit `QUICK_EMOJI` in
+    `js/features/countdowns-panel.js`.
 
 ## Customizing the look
 

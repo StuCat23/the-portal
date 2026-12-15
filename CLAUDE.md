@@ -64,6 +64,7 @@ the-portal/
 │   │                         (The one allowed exception to the ~250-line rule; split by section if it gets unwieldy.)
 │   └── views/                one file per view
 │       ├── today.css
+│       ├── countdowns.css    the full-screen countdown editor
 │       ├── calendar.css      (planned)
 │       ├── groceries.css     (planned)
 │       ├── photos.css        (planned)
@@ -84,7 +85,8 @@ the-portal/
 │       ├── ambient.js        spawns dust motes, toggles flicker
 │       ├── clock.js          big clock + date
 │       ├── weather.js        Open-Meteo: current temp/conditions, today's high/low, 3-day forecast; cached for offline
-│       ├── countdowns.js     countdown cards (and their add/edit UI)
+│       ├── countdowns.js     countdown data + Today card (next 3 upcoming; past ones hidden)
+│       ├── countdowns-panel.js  full-screen add/edit/delete editor (a <dialog>), opened from the card
 │       ├── today.js          composes the home screen ("today at a glance")
 │       ├── calendar.js       fetches feeds, calendar view, exposes today's events
 │       ├── groceries.js      the grocery list
@@ -223,6 +225,8 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   --candle-core: #ffcf7a;
   --candle-glow: rgb(255 190 110 / 0.35);
   --candle-haze: rgb(255 170 80 / 0.12);
+  --gold-wash:   rgb(194 149 62 / 0.18);   /* selected rows on parchment */
+  --engrave-light: rgb(255 240 200 / 0.5); /* highlight under engraved brass text */
   --mote-color:  rgb(255 236 200 / 0.9);
 
   /* Semantic aliases: features should prefer these */
@@ -319,10 +323,12 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **Color:** a `--burgundy-400` → `--burgundy-700` radial gradient with `--shadow-seal`, and a gold SVG icon in the center. Use `--forest-*` for "add" or "done" seals.
   - **States:** pressed is `scale(0.95)` with a deeper inset shadow. Used for primary round actions (add item, nav icons, start slideshow).
 - **Brass plate button (`.plate`):** a rectangle at least `--tap-min` tall. Fill it with a `--gold-300` → `--gold-600` linear gradient and give it `--shadow-brass`. Label it in Cinzel in `--gold-700`, with a 1px light `text-shadow` so it looks engraved. Used for text actions (Clear checked, Save, Cancel) and setting toggles.
+  - `.plate--danger` is burgundy with parchment text, for destructive actions. Use a two-tap confirm: the first tap adds `.is-armed` (a gold ring) and changes the label to "Tap again to delete", and the confirm expires after 3s.
 - **Seal nav (bottom):** a `--nav-height` row under a fading gold rule, holding three centered wax seals (Today, Groceries, Photos) with Cinzel labels beneath. Each whole column is the tap target. The active seal gets a gold ring and `--glow-candle`, and its label turns gold.
 - **Gold-framed masthead (clock):** a night-blue plaque with a double gold rule (border plus inset shadow ring), filigree corners (`#i-corner`, mirrored per corner) and tapering gold flourishes leading in from both sides. The time is gilded text (a gold gradient clipped to the letters) with tabular numerals and a smaller AM/PM, and the italic date sits between short gold rules. It is visible on every view.
-- **Inputs:** a parchment fill with a gold underline (like ink on a ledger line), at least `--tap-min` tall, in `--fs-body` text. Focus gets a `--color-focus` outline.
-- **Dialog and toast:** a dialog is a parchment card over a 60% `--night-950` scrim. Toasts use a slim brass plate that slides up from the bottom.
+- **Inputs (`.field` > `.field__label` + `.field__input`):** a parchment fill with a gold underline (like ink on a ledger line), at least `--tap-min` tall, in `--fs-body` text (24px, which also stops iOS zooming on focus). Focus gets a `--color-focus` ring. Use native `type="date"` for dates. `.form-message` (`.is-error` burgundy, `.is-ok` forest) gives one line of feedback.
+- **Full-screen panel (`<dialog class="panel">` > `.card.panel__sheet`):** an editor opened with `showModal()`. It sits above everything, and Escape closes it. A header holds the icon, a Cinzel title and a close seal (`i-close`). Build it once in JS and reuse it.
+- **Toast (planned):** a slim brass plate that slides up from the bottom.
 - **Gold flourishes:** use thin rules, the `#i-corner` filigree (masthead, and featured cards if wanted), and `--gold-400` headings on the dark background.
 
 ### Ambient effects (light enough to run all day)
@@ -336,9 +342,9 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 
 ### Layout (1180 × 820 landscape)
 - Three rows: the gold-framed clock masthead (every view), the active view, and the seal nav (`--nav-height`).
-- **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows:
+- **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (Weather's own height) and the second gets the rest:
   - **Left:** Events (tall; "tomorrow" can go at the bottom later).
-  - **Middle:** Weather on top, Countdowns below.
+  - **Middle:** Weather on top, Countdowns below (3 compact rows; the whole card is a button that opens the editor, marked by a "Tap to edit" tag).
   - **Right:** Groceries (tall).
 - **Other views** fill the middle row with parchment cards.
 - **Calendar and Settings** have no nav seal yet. Open question: reach them by tapping the Events card and a long-press on the clock, or add more seals.
@@ -349,7 +355,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 |---|---|
 | `portal:settings:v1` | `{ location: {lat, lon, name}, units: "F"\|"C", feeds: [{label, color}], slideshowSeconds, idleMinutes, nightDim: {from, to}, ambient: true }` |
 | `portal:groceries:v1` | `[{ id, text, done, addedAt }]` |
-| `portal:countdowns:v1` | `[{ id, title, date, sealColor }]` |
+| `portal:countdowns:v1` | `[{ id, title, date: "YYYY-MM-DD", emoji }]`. `emoji` is `""` for none. Past dates are hidden from Today but kept, so they can be re-dated or deleted. |
 | `portal:calendar-cache:v1` | `{ fetchedAt, feeds: [{ index, ics }] }`, the last good copy, for offline use |
 | `portal:weather-cache:v1` | `{ fetchedAt, latitude, longitude, data: <Open-Meteo response> }`. It's only used if it matches `config.js` and covers today. |
 
