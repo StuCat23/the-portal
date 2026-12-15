@@ -2,6 +2,8 @@
 # Local Cloudflare secrets for `wrangler pages dev` (e.g. ICS_URLS, your private calendar feed URLs)
 .dev.vars
 .dev.vars.*
+# ...but the template (no real links) is safe to commit
+!.dev.vars.example
 .env
 .env.*
 

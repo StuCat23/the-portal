@@ -1,0 +1,7 @@
+# Local secrets for `npx wrangler pages dev`.
+# Copy this file to .dev.vars (which git ignores) and paste your real links.
+#
+# ICS_URLS: one or more iCloud public calendar links, separated by commas.
+# webcal:// links work as-is. Keep the order in step with CALENDAR.feeds in js/config.js
+# (1st link = 1st color, and so on).
+ICS_URLS="webcal://p00-caldav.icloud.com/published/2/YOUR-FAMILY-CALENDAR-LINK,webcal://p00-caldav.icloud.com/published/2/YOUR-SECOND-CALENDAR-LINK"
