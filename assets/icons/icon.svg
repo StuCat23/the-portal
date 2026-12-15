@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- App icon: a burgundy wax seal stamped with a gold candle, on night stone.
+       PNG versions (apple-touch-icon.png, icon-192.png, icon-512.png) are
+       rendered from this file. -->
+  <defs>
+    <radialGradient id="seal" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#9a2b3a"/>
+      <stop offset="0.45" stop-color="#7a1f2b"/>
+      <stop offset="1" stop-color="#42101a"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffbe6e" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffbe6e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#0b1020"/>
+  <circle cx="256" cy="256" r="250" fill="url(#glow)"/>
+  <path d="M256 70c60 4 92 12 132 50 40 38 52 80 54 136-2 56-16 96-54 134-38 38-78 52-132 54-56-2-98-16-136-54S68 312 70 256c2-56 14-98 52-136s76-46 134-50z" fill="url(#seal)"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#42101a" stroke-width="6" stroke-opacity="0.7"/>
+  <circle cx="256" cy="256" r="156" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.12"/>
+  <g fill="none" stroke="#f0d48a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 140c26 28 28 54 0 74-28-20-26-46 0-74z" fill="#f0d48a" fill-opacity="0.4"/>
+    <path d="M220 240h72v104h-72z"/>
+    <path d="M256 214v26"/>
+    <path d="M180 356h152"/>
+  </g>
+</svg>
