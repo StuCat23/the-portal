@@ -1,0 +1,40 @@
+# ---- Secrets: never commit ----
+# Local Cloudflare secrets for `wrangler pages dev` (e.g. ICS_URLS, your private calendar feed URLs)
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# ---- Cloudflare / Wrangler local state ----
+.wrangler/
+
+# ---- Node (only if a tool ever installs packages; the app itself has none) ----
+node_modules/
+npm-debug.log*
+
+# ---- Python (dev-server.py) ----
+__pycache__/
+*.pyc
+
+# ---- macOS ----
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# ---- Windows ----
+Thumbs.db
+desktop.ini
+
+# ---- Editors ----
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---- Claude Code personal settings (shared settings in .claude/settings.json are fine to commit) ----
+.claude/settings.local.json
+
+# ---- Logs & scratch ----
+*.log
+tmp/
