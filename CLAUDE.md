@@ -68,7 +68,7 @@ the-portal/
 │       ├── today.css
 │       ├── countdowns.css    the full-screen countdown editor
 │       ├── calendar.css      the This Week view
-│       ├── groceries.css     (planned)
+│       ├── groceries.css     the Groceries screen (list + add card, ink strike, typing mode)
 │       ├── photos.css        (planned)
 │       └── settings.css      (planned)
 ├── js/
@@ -80,6 +80,7 @@ the-portal/
 │   │   ├── store.js          localStorage wrapper: namespaced, versioned JSON
 │   │   ├── photo-db.js       IndexedDB wrapper for photo Blobs
 │   │   ├── ics.js            wraps vendor/ical.js: VTIMEZONEs, RRULE/EXDATE/RECURRENCE-ID expansion, all-day → plain events in a date range
+│   │   ├── groceries-data.js the grocery list + frequently-added memory; CATEGORIES, guessCategory(); fires portal:groceries-updated
 │   │   ├── calendar-data.js  fetches /api/calendar, caches, refreshes; getEventsForDay(), getCalendars(), getStatus(); fires portal:calendar-updated
 │   │   ├── dates.js          Intl-based formatting (time, long date, weekday) + local YYYY-MM-DD helpers
 │   │   ├── idle.js           idle detection (for screensaver / night dim)
@@ -94,7 +95,9 @@ the-portal/
 │       ├── today.js          composes the home screen ("today at a glance")
 │       ├── calendar.js       Today's events card (rows fit to the available height; tap → #calendar)
 │       ├── calendar-week.js  "This Week": 7 rolling day columns, all-day bars + timed chips
-│       ├── groceries.js      the grocery list
+│       ├── groceries.js      Groceries screen: list grouped by category, tap to check off, Clear checked (+ Undo)
+│       ├── groceries-add.js  its "Add item" card: field, category picker, quick-add chips (built by groceries.js)
+│       ├── groceries-card.js Today card: count seal + the items to buy (tap → #groceries)
 │       ├── photos.js         upload, resize, manage, slideshow
 │       └── settings.js       location, units, feeds, slideshow, night mode, backup
 ├── functions/
@@ -347,6 +350,10 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Gold-framed masthead (clock):** a night-blue plaque with a double gold rule (border plus inset shadow ring), filigree corners (`#i-corner`, mirrored per corner) and tapering gold flourishes leading in from both sides. The time is gilded text (a gold gradient clipped to the letters) with tabular numerals and a smaller AM/PM, and the italic date sits between short gold rules. It is visible on every view.
 - **Inputs (`.field` > `.field__label` + `.field__input`):** a parchment fill with a gold underline (like ink on a ledger line), at least `--tap-min` tall, in `--fs-body` text (24px, which also stops iOS zooming on focus). Focus gets a `--color-focus` ring. Use native `type="date"` for dates. `.form-message` (`.is-error` burgundy, `.is-ok` forest) gives one line of feedback.
 - **Full-screen panel (`<dialog class="panel">` > `.card.panel__sheet`):** an editor opened with `showModal()`. It sits above everything, and Escape closes it. A header holds the icon, a Cinzel title and a close seal (`i-close`). Build it once in JS and reuse it.
+- **Chip (`.chip`):** a parchment pill button, `--tap-min` tall; `.is-selected` gets a gold ring and wash. Used for the grocery category picker and quick-add items.
+- **Count seal (`.count-seal`):** a small burgundy wax drop holding a number, beside a card title (groceries to buy).
+- **Text button (`.text-button`):** an underlined Cinzel action ("Edit") that's still `--tap-min` tall.
+- **Typing mode (`body.is-typing`):** while a list-style field has focus on a touch screen, the masthead and nav fold away so the field and its controls stay above the on-screen keyboard. The viewport meta has `interactive-widget=resizes-content` so Android resizes the page for the keyboard; iOS doesn't, which is why the field sits at the top.
 - **Toast (planned):** a slim brass plate that slides up from the bottom.
 - **Gold flourishes:** use thin rules, the `#i-corner` filigree (masthead, and featured cards if wanted), and `--gold-400` headings on the dark background.
 
@@ -364,8 +371,9 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (Weather's own height) and the second gets the rest:
   - **Left:** Events (tall; the whole card opens This Week, and "This week ›" sits at the bottom).
   - **Middle:** Weather on top, Countdowns below (3 compact rows; the whole card is a button that opens the editor, marked by a "Tap to edit" tag).
-  - **Right:** Groceries (tall).
+  - **Right:** Groceries (tall; a count seal by the title, the items to buy, "+ N more"; the whole card opens #groceries).
 - **Other views** fill the middle row with parchment cards.
+- **Groceries** (`#groceries`): the list card (`1.55fr`: two newspaper columns of category groups, 64px rows) beside the "Add item" card (`1fr`: field + add seal, 4×2 category chips, quick-add chips).
 - **This Week** (`#calendar`) has no seal: tap the Events card to open it, and use the "‹ Today" plate or the Today seal (lit via `data-nav="today"`) to go back. It's one card: a header (title, range, legend, back plate) over 7 rolling day columns.
 - **Settings** has no way in yet. Open question: a long-press on the clock, or a fourth seal.
 
@@ -374,7 +382,8 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 | Key | Shape (sketch) |
 |---|---|
 | `portal:settings:v1` | `{ location: {lat, lon, name}, units: "F"\|"C", feeds: [{label, color}], slideshowSeconds, idleMinutes, nightDim: {from, to}, ambient: true }` |
-| `portal:groceries:v1` | `[{ id, text, done, addedAt }]` |
+| `portal:groceries:v1` | `[{ id, text, category, done, addedAt: ms, doneAt: ms\|null }]`. `category` is one of `produce dairy meat pantry frozen household other` (`CATEGORIES` in `lib/groceries-data.js`). |
+| `portal:grocery-history:v1` | `{ "<lowercase name>": { text, category, count, lastAdded: ms } }`. Every add, for quick-add chips and category guesses. Capped at 80 names; the least recently added are forgotten. |
 | `portal:countdowns:v1` | `[{ id, title, date: "YYYY-MM-DD", emoji }]`. `emoji` is `""` for none. Past dates are hidden from Today but kept, so they can be re-dated or deleted. |
 | `portal:calendar-cache:v1` | `{ fetchedAt, calendars: [{ index, sourceName }], events: [{ key, calendar, title, location, allDay, start: ms, end: ms }] }`. Parsed events from yesterday to `daysAhead` (14) days out, not raw ICS (which can be megabytes). |
 | `portal:weather-cache:v1` | `{ fetchedAt, latitude, longitude, data: <Open-Meteo response> }`. It's only used if it matches `config.js` and covers today. |

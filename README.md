@@ -8,7 +8,7 @@ a little drifting candle-lit dust.
 It's a plain HTML, CSS and JavaScript web app: no framework, no build step and no
 logins. Everything is meant to be read and tweaked by hand.
 
-**Status:** Phases 1–3 (app shell, weather and countdowns, calendar) are complete. The grocery list is next.
+**Status:** Phases 1–4 (app shell, weather and countdowns, calendar, groceries) are complete. Photos are next.
 
 ---
 
@@ -17,11 +17,11 @@ logins. Everything is meant to be read and tweaked by hand.
 | Feature | Status |
 |---|---|
 | **App shell**: gold-framed live clock and date, wax-seal navigation, night-stone background, candle glow, dust motes | ✅ Built |
-| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | 🟡 Events, Weather and Countdowns are live; Groceries shows sample content |
+| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | ✅ Built |
 | **Weather**: current °F and conditions, today's high/low, 3-day forecast, hand-drawn icons, works offline | ✅ Built |
 | **Countdowns**: the next 3 on Today ("12 days until 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
 | **Calendar**: one or more iCloud calendars, color-coded. Today's events on the Today screen; tap for a 7-day **This Week** view. Repeating events, all-day events and time zones handled; works offline | ✅ Built |
-| **Grocery list**: add, check off and clear by touch | ⏳ Phase 4 |
+| **Grocery list**: grouped by category, tap to check off (an ink line strikes it through), Clear checked with Undo, quick-add chips for frequent items, item count on Today | ✅ Built |
 | **Photo slideshow**: photos uploaded on the tablet, stored on the tablet | ⏳ Phase 5 |
 | **Polish**: settings, night dimming, keep-awake, offline mode, backup/export | ⏳ Phase 6 |
 
@@ -202,13 +202,15 @@ the-portal/
 │   └── views/
 │       ├── today.css       "Today at a glance" grid and its cards
 │       ├── countdowns.css  The full-screen countdown editor
-│       └── calendar.css    The This Week view
+│       ├── calendar.css    The This Week view
+│       └── groceries.css   The Groceries screen
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
 │   ├── config.js           Your settings: location, temperature unit, refresh times
 │   ├── router.js           Switches views from the URL hash (#today, #calendar, #groceries, #photos)
 │   ├── lib/
 │   │   ├── calendar-data.js  Fetches, caches and serves calendar events (no UI)
+│   │   ├── groceries-data.js The grocery list, categories and quick-add memory (no UI)
 │   │   ├── ics.js          Reads .ics files: time zones, repeats, edits, all-day
 │   │   ├── dates.js        Date/time formatting
 │   │   ├── dom.js          el() and icon() helpers for building the page safely
@@ -222,6 +224,9 @@ the-portal/
 │       ├── countdowns-panel.js  Full-screen add/edit/delete editor
 │       ├── calendar.js     Today's events card
 │       ├── calendar-week.js  The 7-day This Week view
+│       ├── groceries.js    The Groceries screen (list, check off, Clear checked)
+│       ├── groceries-add.js  Its "Add item" card (categories, quick-add chips)
+│       ├── groceries-card.js The Groceries card on Today
 │       └── ambient.js      Drifting dust motes
 ├── functions/
 │   └── api/calendar.js     Cloudflare Pages Function: GET /api/calendar
@@ -276,6 +281,27 @@ Planned additions are listed in `CLAUDE.md`.
   - **Reading .ics files:** `js/lib/ics.js` uses Mozilla's ical.js for the tricky
     parts: repeating events, skipped dates, edited single occurrences, all-day
     and multi-day events, and time zones.
+- **Groceries:**
+  - **Adding:** type in the box at the top right and press Enter (or the green
+    seal). The keyboard stays up for the next item, and the clock and nav fold
+    away while typing so nothing hides behind the keyboard. Enter on an empty
+    box closes the keyboard.
+  - **Categories:** guessed as you type ("bananas" → Produce, "ice cream" →
+    Frozen), from what you chose last time or a small word list. Tap a
+    category to change it. To teach it new words, edit `KEYWORDS` and
+    `PHRASES` in `js/lib/groceries-data.js`.
+  - **Quick add:** everything you add is remembered with a count; the most
+    frequent items not already on the list appear as one-tap chips. While
+    typing, they narrow to matches. **Edit** lets you forget one.
+  - **Checking off:** tap an item and an ink line strikes it through; tap
+    again to undo. Checked items stay in place until you leave the screen,
+    so the list doesn't jump under your finger.
+  - **Clear checked:** removes the ticked items, then turns into **Undo
+    clear** for 6 seconds.
+  - **Duplicates:** adding something that's already on the list does nothing
+    (and says so); adding something that was checked off un-checks it.
+  - **On Today:** the card shows how many items are left to buy and the
+    first few; tap it to open the list.
 
 ## Customizing the look
 
