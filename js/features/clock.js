@@ -8,11 +8,10 @@
    when the page becomes visible again, because tablets freeze timers while
    asleep.
 
-   Reads/writes: nothing.  Depends on: nothing.
+   Reads/writes: nothing.  Depends on: lib/dates.js.
    ========================================================================== */
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+import { timeParts, formatLongDate } from '../lib/dates.js';
 
 let els = null;
 let timer = null;
@@ -41,17 +40,10 @@ function tick() {
 }
 
 function render(now) {
-  // Split "7:05 PM" into "7:05" and "PM" so the period can be styled smaller.
-  const parts = timeFormat.formatToParts(now);
-  const period = parts.find((p) => p.type === 'dayPeriod')?.value ?? '';
-  const time = parts
-    .filter((p) => p.type !== 'dayPeriod')
-    .map((p) => p.value)
-    .join('')
-    .trim();
-
+  // "7:05" and "PM" are separate so the period can be styled smaller.
+  const { time, period } = timeParts(now);
   els.time.textContent = time;
   els.period.textContent = period;
   els.period.hidden = !period;
-  els.date.textContent = dateFormat.format(now);
+  els.date.textContent = formatLongDate(now);
 }
