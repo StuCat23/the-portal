@@ -8,7 +8,7 @@ a little drifting candle-lit dust.
 It's a plain HTML, CSS and JavaScript web app: no framework, no build step and no
 logins. Everything is meant to be read and tweaked by hand.
 
-**Status:** Phase 1 (app shell) is complete. Features arrive phase by phase.
+**Status:** Phase 1 (app shell) is complete. Phase 2 is in progress: weather is done, countdowns are next.
 
 ---
 
@@ -17,8 +17,9 @@ logins. Everything is meant to be read and tweaked by hand.
 | Feature | Status |
 |---|---|
 | **App shell**: gold-framed live clock and date, wax-seal navigation, night-stone background, candle glow, dust motes | ✅ Built |
-| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | 🟡 Layout built, with sample content |
-| **Weather** (Open-Meteo, no API key) and **countdowns** | ⏳ Phase 2 |
+| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | 🟡 Layout built; Weather is live, the others show sample content |
+| **Weather**: current °F and conditions, today's high/low, 3-day forecast, hand-drawn icons, works offline | ✅ Built |
+| **Countdowns** | ⏳ Phase 2 |
 | **Calendar**: view-only iCloud calendar through a small Cloudflare proxy | ⏳ Phase 3 |
 | **Grocery list**: add, check off and clear by touch | ⏳ Phase 4 |
 | **Photo slideshow**: photos uploaded on the tablet, stored on the tablet | ⏳ Phase 5 |
@@ -34,6 +35,22 @@ logins. Everything is meant to be read and tweaked by hand.
   things (cheap for the graphics chip), and everything pauses when the screen is off.
   The dust and flicker switch off automatically if the tablet's "reduce motion"
   setting is on.
+
+## Set your location
+
+Open `js/config.js` and change the city name, latitude and longitude:
+
+```js
+export const LOCATION = {
+  city: 'New York',
+  latitude: 40.71,
+  longitude: -74.01,
+};
+```
+
+To find your coordinates, drop a pin on your home in Apple Maps and swipe up,
+or right-click it in Google Maps. Two decimal places is plenty. The same file
+sets °F or °C and how often the weather refreshes.
 
 ## Run it locally
 
@@ -103,9 +120,15 @@ the-portal/
 │       └── today.css       "Today at a glance" grid
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
+│   ├── config.js           Your settings: location, temperature unit, refresh times
 │   ├── router.js           Switches views from the URL hash (#today, #groceries, #photos)
+│   ├── lib/
+│   │   ├── dates.js        Date/time formatting
+│   │   ├── dom.js          el() and icon() helpers for building the page safely
+│   │   └── store.js        localStorage wrapper (portal:* keys)
 │   └── features/
 │       ├── clock.js        Live clock and date
+│       ├── weather.js      Weather card (Open-Meteo), refresh + offline cache
 │       └── ambient.js      Drifting dust motes
 └── assets/
     ├── icons/              App icon (SVG source + PNGs for home screens)
@@ -127,8 +150,12 @@ Planned additions are listed in `CLAUDE.md`: `js/lib/` helpers, more features,
   { name: 'groceries', root: '#view-groceries', view: 'groceries' },
   ```
   Each feature starts in isolation: if one throws, the rest keep working.
-- **Data** (from Phase 2 on) stays on the tablet: small data in `localStorage`
-  (keys like `portal:groceries:v1`), photos in IndexedDB.
+- **Data** stays on the tablet: small data in `localStorage` (keys like
+  `portal:weather-cache:v1`), photos (later) in IndexedDB.
+- **Weather** refreshes every 30 minutes, when the screen wakes and when the
+  Wi-Fi comes back. If it can't connect, the card keeps showing the last
+  forecast with an **Offline** tag. If nothing has been saved yet, it shows a
+  friendly message and retries every 5 minutes.
 
 ## Customizing the look
 
@@ -153,7 +180,8 @@ Common tweaks:
   image cut into 9 pieces at 24px; keep the edge depth equal at the cut lines
   (24px and 72px) so the repeated pieces join up.
 - **Icons:** each is a `<symbol>` in the sprite at the top of `index.html` (24 × 24,
-  stroked with `currentColor`).
+  stroked with `currentColor`). Weather icons are the `i-wx-*` symbols; their
+  clouds share one outline (`#wx-cloud-shape`).
 
 Fonts: [Cinzel](https://fonts.google.com/specimen/Cinzel) for headings and
 [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) for

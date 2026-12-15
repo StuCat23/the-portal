@@ -70,19 +70,20 @@ the-portal/
 │       └── settings.css      (planned)
 ├── js/
 │   ├── app.js                entry point: FEATURES list → loads each module (isolated), starts the router
+│   ├── config.js             hand-edited home settings: LOCATION (city, lat, lon), WEATHER (units, refresh)
 │   ├── router.js             hash routing (#today, #groceries, #photos; later #calendar, #settings)
 │   ├── lib/                  shared helpers with no UI of their own
-│   │   ├── dom.js            $, $$, el(), clear(): tiny DOM helpers
+│   │   ├── dom.js            el() element builder, icon() sprite helper
 │   │   ├── store.js          localStorage wrapper: namespaced, versioned JSON
 │   │   ├── photo-db.js       IndexedDB wrapper for photo Blobs
 │   │   ├── ics.js            .ics parser + recurrence (RRULE/EXDATE) expansion
-│   │   ├── dates.js          Intl-based date/time formatting, "same day" helpers
+│   │   ├── dates.js          Intl-based formatting (time, long date, weekday) + local YYYY-MM-DD helpers
 │   │   ├── idle.js           idle detection (for screensaver / night dim)
 │   │   └── schedule.js       minute-aligned timers, refresh intervals, nightly reload
 │   └── features/             one file per feature; each owns its own DOM and data
 │       ├── ambient.js        spawns dust motes, toggles flicker
 │       ├── clock.js          big clock + date
-│       ├── weather.js        current conditions + short forecast
+│       ├── weather.js        Open-Meteo: current temp/conditions, today's high/low, 3-day forecast; cached for offline
 │       ├── countdowns.js     countdown cards (and their add/edit UI)
 │       ├── today.js          composes the home screen ("today at a glance")
 │       ├── calendar.js       fetches feeds, calendar view, exposes today's events
@@ -122,6 +123,7 @@ the-portal/
 - Build DOM with `el()` and `textContent`. **Never put user-entered text in `innerHTML`.**
 - Use `async`/`await` with `try`/`catch` around every network call. **A failing feature must never break the others.** Show a friendly parchment notice and fall back to the last cached data.
 - Use local time everywhere, and do all formatting through `Intl.DateTimeFormat` in `dates.js`.
+- Values specific to this home (location, units, refresh times) live in `js/config.js` until the Settings screen exists. Don't hard-code them in features.
 
 ### Storage
 - localStorage keys are namespaced and versioned as `portal:<feature>:v<N>`, for example `portal:groceries:v1`.
@@ -163,6 +165,13 @@ the-portal/
 ### Workflow
 - **Never run git commands.** The owner reviews every change and commits it themselves.
 - Work one phase at a time, and summarize which files changed at the end of each task.
+- **At the end of every phase, give a commit breakdown:**
+  - Group the changed files by how they relate, and order the groups so each commit builds on the ones before it.
+  - Give each group a short conventional-commit message (`feat:`, `style:`, `docs:`, `chore:`, `fix:`).
+  - Show it as a table (files → message), then as copy-paste `git add … && git commit -m "…"` commands.
+  - Mention any sensible commits to merge, and any files that should be ignored instead of committed.
+  - Never run the commands. The owner commits.
+- **Don't start the next phase until the owner says so.**
 - Check new UI at 1180 × 820 and 1280 × 800 before calling it done (headless Chrome screenshots work well for this).
 
 ## Design system
@@ -303,7 +312,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **Static only:** never animate the mask or use live SVG filters.
   - **Text and accents:** `--ink-900` text, `--font-body`. Card titles use `--font-display` in `--ink-700` with a thin gold rule underneath.
   - **Modifiers:** named per card for grid placement (`.card--events`, `.card--weather`…). Add `.card--quiet` (lower contrast) when it's needed.
-  - **`.tag`:** a small burgundy label pinned over the card's top edge (for example, "Sample").
+  - **`.tag`:** a small burgundy label pinned over the card's top edge (for example, "Sample" or "Offline"). `.tag--quiet` (gold on night stone) is for normal status, such as the weather's "City · updated time".
   - **`.ruled-list`:** rows of at least 52px separated by dashed ink rules, used for events, countdowns and groceries.
 - **Wax-seal button (`.seal`):**
   - **Shape:** a circle of `--seal-size` with `--radius-seal`.
@@ -342,6 +351,6 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 | `portal:groceries:v1` | `[{ id, text, done, addedAt }]` |
 | `portal:countdowns:v1` | `[{ id, title, date, sealColor }]` |
 | `portal:calendar-cache:v1` | `{ fetchedAt, feeds: [{ index, ics }] }`, the last good copy, for offline use |
-| `portal:weather-cache:v1` | `{ fetchedAt, data }` |
+| `portal:weather-cache:v1` | `{ fetchedAt, latitude, longitude, data: <Open-Meteo response> }`. It's only used if it matches `config.js` and covers today. |
 
 IndexedDB database `portal-photos`, store `photos`: `{ id, blob, width, height, addedAt }`.
