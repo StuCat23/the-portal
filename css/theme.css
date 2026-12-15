@@ -62,6 +62,8 @@
   --candle-core: #ffcf7a;
   --candle-glow: rgb(255 190 110 / 0.35);
   --candle-haze: rgb(255 170 80 / 0.12);
+  --gold-wash:   rgb(194 149 62 / 0.18);   /* selected rows on parchment */
+  --engrave-light: rgb(255 240 200 / 0.5); /* highlight under engraved brass text */
   --mote-color:  rgb(255 236 200 / 0.9);
 
   /* Semantic aliases: features should prefer these */
@@ -180,6 +182,24 @@ h1, h2, h3 {
 p, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
+
+/* Buttons and fieldsets start plain; components add their own look. */
+button {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; }
+
+/* The hidden attribute always hides, even on elements given a display value. */
+[hidden] { display: none !important; }
 
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
@@ -560,6 +580,8 @@ body.is-paused .mote { animation-play-state: paused; }
 }
 .seal svg { width: 34px; height: 34px; }
 
+button.seal:active { transform: scale(0.94); }
+
 .seal--forest {
   background: radial-gradient(circle at 38% 32%, var(--forest-400) 0%, var(--forest-500) 45%, var(--forest-700) 100%);
 }
@@ -597,3 +619,154 @@ body.is-paused .mote { animation-play-state: paused; }
 .nav__item.is-active .seal {
   box-shadow: var(--shadow-seal), 0 0 0 3px var(--gold-500), var(--glow-candle);
 }
+
+
+/* ---------- 5d. Brass plate button -------------------------------------- */
+/* Text buttons (Save, Delete, + New…). At least --tap-min tall. */
+
+.plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-6);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  color: var(--gold-700);
+  text-shadow: 0 1px 0 var(--engrave-light);       /* engraved look */
+  background: linear-gradient(180deg, var(--gold-300) 0%, var(--gold-500) 55%, var(--gold-600) 100%);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-brass);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.plate:active { transform: translateY(1px) scale(0.98); }
+
+/* Destructive actions: a burgundy plate with parchment lettering */
+.plate--danger {
+  color: var(--parchment-100);
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.4);
+  background: linear-gradient(180deg, var(--burgundy-400) 0%, var(--burgundy-500) 55%, var(--burgundy-700) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -2px 0 var(--burgundy-700), 0 3px 8px rgb(0 0 0 / 0.35);
+}
+/* "Tap again to delete": armed state gets a gold ring so it's unmistakable */
+.plate--danger.is-armed { box-shadow: 0 0 0 3px var(--gold-400), 0 3px 8px rgb(0 0 0 / 0.35); }
+
+
+/* ---------- 5e. Form fields ---------------------------------------------- */
+/* <label class="field"><span class="field__label">…</span><input class="field__input"></label>
+   Parchment fill with a gold underline, like ink on a ledger line. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field__label {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--ink-700);
+}
+.field__label i {
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-500);
+}
+
+.field__input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: var(--fs-body);          /* 24px: also stops iOS zooming on focus */
+  color: var(--ink-900);
+  background: var(--parchment-50);
+  border: 0;
+  border-bottom: 2px solid var(--gold-500);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  box-shadow: inset 0 1px 4px rgb(110 70 25 / 0.18);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field__input::placeholder { color: var(--ink-500); opacity: 0.6; font-style: italic; }
+.field__input:focus {
+  outline: none;
+  border-bottom-color: var(--gold-600);
+  box-shadow: inset 0 1px 4px rgb(110 70 25 / 0.18), 0 0 0 3px var(--color-focus);
+}
+
+/* Native date pickers: keep the height and left-align the value (iOS centers it) */
+.field__input[type="date"] { display: block; line-height: var(--tap-min); }
+.field__input::-webkit-date-and-time-value { text-align: left; }
+
+/* One-line feedback under a form: "Saved." / "Pick a date." */
+.form-message {
+  min-height: 1.4em;
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--ink-500);
+}
+.form-message.is-error { color: var(--burgundy-500); }
+.form-message.is-ok    { color: var(--forest-500); }
+
+
+/* ---------- 5f. Full-screen panel (dialog) ------------------------------ */
+/* A <dialog class="panel"> holding one big parchment card (.panel__sheet).
+   Opened with dialog.showModal(), which puts it above everything (including
+   the dust motes) and closes it with the Escape key. */
+
+.panel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding:
+    max(var(--space-5), env(safe-area-inset-top))
+    max(var(--space-5), env(safe-area-inset-right))
+    max(var(--space-5), env(safe-area-inset-bottom))
+    max(var(--space-5), env(safe-area-inset-left));
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  overflow: hidden;
+}
+.panel[open] {
+  display: flex;
+  animation: panel-in var(--dur-med) var(--ease-out);
+}
+/* (raw color: older Safari doesn't pass CSS variables into ::backdrop) */
+.panel::backdrop { background: rgb(7 11 22 / 0.78); }
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.panel__sheet {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-5) var(--space-6);
+}
+
+.panel__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--parchment-400);
+}
+.panel__icon  { flex: none; width: 40px; height: 40px; color: var(--gold-600); }
+.panel__title { flex: 1; font-size: var(--fs-xl); color: var(--ink-700); }
+.panel__close { --seal-size: 64px; flex: none; }
+
+.panel__body { flex: 1; min-height: 0; }
