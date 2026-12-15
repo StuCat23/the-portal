@@ -16,7 +16,8 @@
   display: grid;
   /* minmax(0, …) keeps the ratios exact instead of letting content widen a column */
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  /* the weather card needs a little more height than countdowns */
+  grid-template-rows: minmax(0, 1.12fr) minmax(0, 0.88fr);
   grid-template-areas:
     "events weather   groceries"
     "events countdown groceries";
@@ -52,22 +53,112 @@
 .event__title { flex: 1; font-weight: 600; }
 
 
-/* ---- Weather (sample) ---- */
+/* ---- Weather (js/features/weather.js) ----
+   ┌────────┬──────┬────────┐
+   │  icon  │ 41°F │ H 48°  │   ← now
+   │        ├──────┴ L 33° ─┤
+   │        │ Clear         │
+   ├────────┴──┬─────┬──────┤
+   │   Wed     │ Thu │ Fri  │   ← 3-day forecast
+   │  icon     │ ... │ ...  │
+   │ 48° 33°   │     │      │
+   └───────────┴─────┴──────┘ */
+
+.card--weather {
+  --wx-fill: var(--parchment-50);   /* cloud fill in the weather icons */
+  font-variant-numeric: lining-nums; /* even-height digits (Cormorant defaults to old-style) */
+  padding-top: var(--space-4);       /* a little tighter than other cards: this one is dense */
+  padding-bottom: var(--space-3);
+}
 
 .weather__now {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
   align-items: center;
-  gap: var(--space-4);
+  column-gap: var(--space-3);
 }
-.weather__icon { width: 64px; height: 64px; color: var(--gold-600); }
+
+.weather__icon {
+  grid-row: span 2;
+  width: 64px;
+  height: 64px;
+  color: var(--gold-600);
+}
+
 .weather__temp {
   font-family: var(--font-display);
   font-size: var(--fs-xl);
   font-weight: 600;
   line-height: 1;
   color: var(--ink-900);
+  font-variant-numeric: lining-nums;
 }
-.weather__desc { font-style: italic; color: var(--ink-700); }
+.weather__unit {
+  margin-left: 2px;
+  font-size: var(--fs-sm);
+  vertical-align: top;
+  color: var(--ink-700);
+}
+
+.weather__range {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink-700);
+}
+
+.weather__desc {
+  grid-column: 2 / span 2;
+  font-style: italic;
+  line-height: var(--lh-tight);
+  color: var(--ink-700);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather__forecast {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: var(--space-2);
+  padding-top: var(--space-1);
+  border-top: 1px dashed var(--parchment-400);
+}
+
+.weather__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+.weather__day + .weather__day { border-left: 1px dashed var(--parchment-400); }
+
+.weather__day-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+.weather__day-icon {
+  width: 30px;
+  height: 30px;
+  color: var(--gold-600);
+}
+
+.weather__day-temps { font-size: var(--fs-sm); color: var(--ink-900); }
+.weather__low { color: var(--ink-500); }
+
+/* Shown when there's no forecast at all (offline, nothing cached) */
+.weather__empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  font-style: italic;
+  color: var(--ink-700);
+}
 
 
 /* ---- Countdowns (sample) ---- */

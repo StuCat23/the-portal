@@ -512,6 +512,18 @@ body.is-paused .mote { animation-play-state: paused; }
   color: var(--parchment-100);
   background: var(--burgundy-500);
   border-radius: var(--radius-sm);
+  max-width: calc(100% - 2 * var(--space-5));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Quiet variant for normal status (e.g. "New York · 2:15 PM"): gold on night
+   stone. The default burgundy is for warnings like "Offline". */
+.tag--quiet {
+  color: var(--gold-300);
+  background: var(--night-700);
+  border: var(--border-gold-thin);
 }
 
 /* Ruled list used inside cards (events, groceries…) */

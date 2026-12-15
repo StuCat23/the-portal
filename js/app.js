@@ -22,6 +22,7 @@ import { registerView, startRouter } from './router.js';
 const FEATURES = [
   { name: 'ambient', root: '.ambient__motes' },
   { name: 'clock',   root: '#clock' },
+  { name: 'weather', root: '.card--weather', view: 'today' },
 ];
 
 async function loadFeature({ name, root, view }) {
