@@ -50,3 +50,25 @@ export function parseIsoDate(text) {
   const [y, m, d] = text.split('-').map(Number);
   return new Date(y, m - 1, d);
 }
+
+const shortDateFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const shortDateYearFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+/** "Sat, Jan 3", plus the year when it isn't this year: "Sat, Jan 3, 2028" */
+export function formatShortDate(date) {
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return (sameYear ? shortDateFormat : shortDateYearFormat).format(date);
+}
+
+/** Whole calendar days from today until "YYYY-MM-DD": 0 = today, 1 = tomorrow,
+    negative = already passed. Rounding absorbs daylight-saving hour shifts. */
+export function daysUntil(isoDate, from = new Date()) {
+  const today = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  return Math.round((parseIsoDate(isoDate) - today) / 86_400_000);
+}
+
+/** Milliseconds until the next local midnight (for "the day changed" updates). */
+export function msUntilMidnight(from = new Date()) {
+  const midnight = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
+  return midnight - from;
+}

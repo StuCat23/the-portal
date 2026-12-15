@@ -1,0 +1,155 @@
+/* ==========================================================================
+   views/countdowns.css: the full-screen countdown editor
+   --------------------------------------------------------------------------
+   Built by js/features/countdowns-panel.js inside a .panel (theme.css).
+   Left: the list of countdowns. Right: the add/edit form.
+   (The small card on the Today screen is styled in today.css.)
+   ========================================================================== */
+
+.cd-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: var(--space-6);
+  height: 100%;
+}
+
+
+/* ---- Left: the list ---- */
+
+.cd-editor__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding-right: var(--space-6);
+  border-right: 1px dashed var(--parchment-400);
+}
+
+.cd-new { align-self: flex-start; }
+
+.cd-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;                  /* scrolls by touch when the list is long */
+  overscroll-behavior: contain;
+}
+
+.cd-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  color: var(--ink-900);
+  border-bottom: 1px dashed var(--parchment-400);
+}
+.cd-row:active { background: var(--gold-wash); }
+.cd-row.is-selected {
+  background: var(--gold-wash);
+  box-shadow: inset 4px 0 0 var(--gold-500);
+}
+.cd-row.is-past { opacity: 0.5; }
+
+.cd-row__emoji {
+  flex: none;
+  width: 40px;
+  font-size: var(--fs-lg);
+  text-align: center;
+}
+
+.cd-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.cd-row__title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cd-row__date { font-size: var(--fs-sm); font-style: italic; color: var(--ink-500); }
+
+.cd-row__days {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--burgundy-500);
+}
+
+.cd-rows__empty {
+  padding: var(--space-5) var(--space-2);
+  font-style: italic;
+  color: var(--ink-500);
+}
+
+
+/* ---- Right: the form ---- */
+
+.cd-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cd-form__heading {
+  font-size: var(--fs-lg);
+  color: var(--ink-700);
+}
+
+.cd-form__actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+/* Emoji quick picks: 8 per row on a 1180px-wide screen */
+.emoji-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.emoji-pick {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  font-size: var(--fs-lg);
+  line-height: 1;
+  background: var(--parchment-50);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--parchment-400);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.emoji-pick:active { transform: scale(0.94); }
+.emoji-pick.is-selected {
+  background: var(--gold-wash);
+  box-shadow: inset 0 0 0 3px var(--gold-500);
+}
+
+.emoji-pick--none {
+  width: auto;
+  padding: 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+.emoji-custom {
+  width: 128px;
+  text-align: center;
+  border-radius: var(--radius-md);
+}
+/* A typed emoji counts as the selection, so highlight the box like a pick */
+.emoji-custom:not(:placeholder-shown) {
+  font-size: var(--fs-lg);
+  background: var(--gold-wash);
+  box-shadow: inset 0 0 0 3px var(--gold-500);
+}

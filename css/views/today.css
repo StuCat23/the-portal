@@ -16,8 +16,8 @@
   display: grid;
   /* minmax(0, …) keeps the ratios exact instead of letting content widen a column */
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
-  /* the weather card needs a little more height than countdowns */
-  grid-template-rows: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  /* Weather takes the height its content needs; Countdowns gets the rest. */
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     "events weather   groceries"
     "events countdown groceries";
@@ -161,19 +161,62 @@
 }
 
 
-/* ---- Countdowns (sample) ---- */
+/* ---- Countdowns (js/features/countdowns.js) ----
+   Compact rows so 3 fit:   12 │ days until
+                               │ 🏖️ Beach Trip
+   The whole card is a button that opens the editor. */
+
+.card--countdowns {
+  padding-top: var(--space-4);       /* tighter, like Weather, so 3 rows fit */
+  padding-bottom: var(--space-3);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.card--countdowns:active { transform: scale(0.985); }
+
+.countdown-list > li {
+  min-height: 0;
+  padding: 2px 0;
+}
 
 .countdown__days {
   flex: none;
-  min-width: 64px;
+  min-width: 56px;
   font-family: var(--font-display);
   font-size: var(--fs-lg);
   font-weight: 700;
+  line-height: 1;
   text-align: center;
   color: var(--burgundy-500);
+  font-variant-numeric: lining-nums;
 }
-.countdown__label { flex: 1; line-height: 1.15; }
-.countdown__unit  { display: block; font-size: var(--fs-sm); font-style: italic; color: var(--ink-500); }
+.countdown.is-today .countdown__days { font-size: var(--fs-sm); }
+
+.countdown__label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.countdown__unit {
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--ink-500);
+}
+.countdown__title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.countdown__emoji { margin-right: var(--space-2); }
+
+.countdown-empty {
+  text-align: center;
+  font-style: italic;
+  color: var(--ink-700);
+}
 
 
 /* ---- Groceries (sample) ---- */

@@ -23,6 +23,7 @@ const FEATURES = [
   { name: 'ambient', root: '.ambient__motes' },
   { name: 'clock',   root: '#clock' },
   { name: 'weather', root: '.card--weather', view: 'today' },
+  { name: 'countdowns', root: '.card--countdowns', view: 'today' },
 ];
 
 async function loadFeature({ name, root, view }) {
