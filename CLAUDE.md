@@ -165,14 +165,15 @@ the-portal/
 - UI icons are simple, hand-made SVG `<symbol>`s in the sprite at the top of `index.html` (24×24, stroked with `currentColor`), used as `<svg><use href="#i-name"/></svg>`. No icon fonts.
 
 ### Workflow
-- **Never run git commands.** The owner reviews every change and commits it themselves.
+- **Git only after the owner's review.** Never commit, push or otherwise change the repository until the owner has reviewed the changes and approved the commit plan. Read-only commands (`git status`, `git diff`, `git log`) are fine at any time.
 - Work one phase at a time, and summarize which files changed at the end of each task.
 - **At the end of every phase, give a commit breakdown:**
   - Group the changed files by how they relate, and order the groups so each commit builds on the ones before it.
   - Give each group a short conventional-commit message (`feat:`, `style:`, `docs:`, `chore:`, `fix:`).
-  - Show it as a table (files → message), then as copy-paste `git add … && git commit -m "…"` commands.
-  - Mention any sensible commits to merge, and any files that should be ignored instead of committed.
-  - Never run the commands. The owner commits.
+  - Show it as a table (files → message). Merge commits where it's reasonable (for example, helpers and styles that only exist for one feature go in with that feature).
+  - Mention any files that should be ignored instead of committed.
+  - Then **stop and wait for the owner to review**. Once they approve, make the commits exactly as planned (ending each message with the `Co-Authored-By` trailer), push to `origin main`, and report the commit hashes and the push result.
+  - If they ask for changes to the plan, update it and wait for approval again.
 - **Don't start the next phase until the owner says so.**
 - Check new UI at 1180 × 820 and 1280 × 800 before calling it done (headless Chrome screenshots work well for this).
 
