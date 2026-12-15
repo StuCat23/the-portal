@@ -1,0 +1,587 @@
+/* ==========================================================================
+   theme.css: The Portal design system
+   --------------------------------------------------------------------------
+   The one place where raw colors, fonts and sizes live. Every other
+   stylesheet uses these variables.
+
+   Sections:
+     1. Tokens (CSS variables)
+     2. Base (reset, page, typography)
+     3. Background & ambient layers (stone, candle glow, dust motes)
+     4. App frame (header / views / nav)
+     5. Components: gold-framed heading, parchment card, wax seal, nav
+
+   Performance rule for an always-on screen: only animate transform and
+   opacity. Nothing here animates shadows, filters or masks.
+   ========================================================================== */
+
+
+/* ---------- 1. Tokens ---------------------------------------------------- */
+
+:root {
+  /* Night stone (backgrounds) */
+  --night-950: #070b16;
+  --night-900: #0b1020;
+  --night-800: #121a33;
+  --night-700: #1b2547;
+  --night-600: #2a3558;
+
+  /* Parchment (cards) */
+  --parchment-50:  #faf3e1;
+  --parchment-100: #f4e9d0;
+  --parchment-200: #eadbb8;
+  --parchment-300: #dcc697;
+  --parchment-400: #b8975e;
+
+  /* Ink (text on parchment) */
+  --ink-900: #2b1d12;
+  --ink-700: #4a3520;
+  --ink-500: #6e5538;
+
+  /* Moonlit text (text on night) */
+  --moon-100: #efe3c6;
+  --moon-300: #b9ad90;
+
+  /* Antique gold */
+  --gold-200: #f6e2a8;
+  --gold-300: #f0d48a;
+  --gold-400: #d9b25f;
+  --gold-500: #c2953e;
+  --gold-600: #9c742a;
+  --gold-700: #6f5119;
+
+  /* Secondary colors */
+  --burgundy-400: #9a2b3a;
+  --burgundy-500: #7a1f2b;
+  --burgundy-700: #42101a;
+  --forest-400: #3d7350;
+  --forest-500: #2f5a3e;
+  --forest-700: #17301f;
+
+  /* Candlelight */
+  --candle-core: #ffcf7a;
+  --candle-glow: rgb(255 190 110 / 0.35);
+  --candle-haze: rgb(255 170 80 / 0.12);
+  --mote-color:  rgb(255 236 200 / 0.9);
+
+  /* Semantic aliases: features should prefer these */
+  --color-bg: var(--night-900);
+  --color-surface: var(--parchment-100);
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--ink-500);
+  --color-text-on-dark: var(--moon-100);
+  --color-accent: var(--gold-500);
+  --color-danger: var(--burgundy-500);
+  --color-success: var(--forest-500);
+  --color-focus: var(--gold-300);
+
+  /* Fonts (loaded from Google Fonts in index.html) */
+  --font-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-body: "Cormorant Garamond", Garamond, Georgia, serif;
+
+  /* Type scale. Cormorant runs small, so body text stays >= 24px */
+  --fs-xs:    0.875rem;  /* 14px: tiny tags only */
+  --fs-sm:    1.125rem;  /* 18px: meta, captions */
+  --fs-body:  1.5rem;    /* 24px: list items, event titles */
+  --fs-lg:    1.875rem;  /* 30px: card titles */
+  --fs-xl:    2.5rem;    /* 40px: view headings, weather temp */
+  --fs-2xl:   3.5rem;    /* 56px */
+  --fs-clock: 5.75rem;   /* 92px: the clock (fits the 820px-tall layout) */
+  --lh-tight: 1.1;
+  --lh-body:  1.35;
+  --tracking-display: 0.06em;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --gutter: var(--space-5);
+
+  /* Sizes */
+  --tap-min: 64px;
+  --seal-size: 72px;
+  --nav-height: 116px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-seal: 48% 52% 50% 50% / 52% 48% 52% 48%;
+
+  /* Borders & shadows */
+  --border-gold: 2px solid var(--gold-500);
+  --border-gold-thin: 1px solid rgb(194 149 62 / 0.45);
+  --shadow-card: 0 10px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+  --shadow-burn: inset 0 0 40px rgb(110 70 25 / 0.35), inset 0 0 8px rgb(80 45 15 / 0.4);
+  --shadow-seal: inset 0 -4px 8px rgb(0 0 0 / 0.45), inset 0 3px 6px rgb(255 255 255 / 0.15), 0 4px 10px rgb(0 0 0 / 0.5);
+  --shadow-brass: inset 0 1px 0 var(--gold-200), inset 0 -2px 0 var(--gold-700), 0 3px 8px rgb(0 0 0 / 0.5);
+  --glow-candle: 0 0 24px var(--candle-glow);
+
+  /* Motion */
+  --dur-press: 100ms;
+  --dur-fast: 180ms;
+  --dur-med: 320ms;
+  --dur-slide: 1200ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Layers */
+  --z-ambient: 0;
+  --z-content: 10;
+  --z-motes: 15;      /* dust drifts over the cards, but never blocks taps */
+  --z-nav: 20;
+  --z-dialog: 50;
+  --z-screensaver: 90;
+  --z-toast: 100;
+}
+
+
+/* ---------- 2. Base ------------------------------------------------------ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;              /* a wall display never scrolls the page */
+  background: var(--color-bg);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-on-dark);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+
+  /* Touch-first: no text selection, no iOS long-press menu, no double-tap zoom */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+input, textarea { -webkit-user-select: text; user-select: text; }
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--lh-tight);
+}
+
+p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+
+/* ---------- 3. Background & ambient layers ------------------------------ */
+/* These fixed layers sit behind (or, for motes, above) the app. They never
+   receive taps. ambient.js fills .ambient__motes with dust particles. */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ambient);
+  pointer-events: none;
+}
+
+/* Stone wall + darkened edges (vignette). Static. */
+.ambient__stone {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 45%, transparent 40%, var(--night-950) 100%),
+    url("../assets/textures/stone.svg"),
+    var(--night-900);
+}
+
+/* Two warm candle glows just "off screen", flickering gently via opacity. */
+.ambient__glow {
+  position: absolute;
+  width: 70vw;
+  height: 70vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--candle-haze) 0%, transparent 65%);
+  animation: candle-flicker 6.3s ease-in-out infinite;
+  will-change: opacity;
+}
+.ambient__glow--left  { left: -30vw;  bottom: -35vw; }
+.ambient__glow--right { right: -32vw; top: -38vw; animation-duration: 7.7s; animation-delay: -2s; }
+
+@keyframes candle-flicker {
+  0%, 100% { opacity: 1; }
+  18%      { opacity: 0.88; }
+  27%      { opacity: 0.97; }
+  45%      { opacity: 0.85; }
+  61%      { opacity: 1; }
+  78%      { opacity: 0.9; }
+}
+
+/* Dust motes: positioned and timed by ambient.js through custom properties. */
+.ambient__motes {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-motes);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mote {
+  position: absolute;
+  left: var(--x);
+  top: 100%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mote-color) 0%, transparent 70%);
+  opacity: 0;
+  animation: mote-drift var(--dur) linear var(--delay) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes mote-drift {
+  0%   { transform: translate3d(0, 0, 0);                                opacity: 0; }
+  15%  {                                                                  opacity: var(--peak); }
+  50%  { transform: translate3d(var(--sway), -55vh, 0); }
+  85%  {                                                                  opacity: var(--peak); }
+  100% { transform: translate3d(var(--drift), -110vh, 0);                 opacity: 0; }
+}
+
+/* Off switches: reduced motion, the Settings toggle (later), hidden page. */
+@media (prefers-reduced-motion: reduce) {
+  .ambient__glow { animation: none; }
+  .ambient__motes { display: none; }
+}
+body.is-ambient-off .ambient__glow { animation: none; }
+body.is-ambient-off .ambient__motes { display: none; }
+body.is-paused .ambient__glow,
+body.is-paused .mote { animation-play-state: paused; }
+
+
+/* ---------- 4. App frame ------------------------------------------------- */
+/* Three rows: gold-framed clock heading, the active view, the seal nav. */
+
+.app {
+  position: relative;
+  z-index: var(--z-content);
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr var(--nav-height);
+  gap: var(--space-4);
+  padding:
+    max(var(--space-4), env(safe-area-inset-top))
+    max(var(--space-5), env(safe-area-inset-right))
+    env(safe-area-inset-bottom)
+    max(var(--space-5), env(safe-area-inset-left));
+}
+
+.view { min-height: 0; }          /* lets grid children shrink instead of overflow */
+.view[hidden] { display: none; }
+
+
+/* Placeholder views (Groceries, Photos) until their phases are built */
+
+.view--placeholder {
+  display: grid;
+  place-items: center;
+}
+.view--placeholder[hidden] { display: none; }
+.view--placeholder .card {
+  width: min(640px, 100%);
+  text-align: center;
+}
+.view--placeholder .card__header { justify-content: center; }
+.view--placeholder .card__title  { flex: none; }
+
+
+/* ---------- 5a. Gold-framed heading (clock) ----------------------------- */
+
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Tapering gold lines that lead into the frame from each side */
+.masthead__flourish {
+  position: relative;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-500));
+}
+.masthead__flourish--right { transform: scaleX(-1); }
+.masthead__flourish::after {      /* small gold diamond where the line meets the frame */
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--gold-400);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.gold-frame {
+  position: relative;
+  min-width: 620px;
+  padding: var(--space-2) var(--space-8) var(--space-3);
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 200 120 / 0.10), transparent 70%),
+    linear-gradient(180deg, var(--night-700), var(--night-800));
+  border: var(--border-gold);
+  border-radius: var(--radius-sm);
+  /* Double gold rule: a dark gap, then a thin inner gold line */
+  box-shadow:
+    inset 0 0 0 5px var(--night-800),
+    inset 0 0 0 6px var(--gold-600),
+    var(--shadow-card),
+    var(--glow-candle);
+}
+
+/* Filigree ornaments in each corner (one SVG symbol, rotated per corner) */
+.gold-frame__corner {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  color: var(--gold-400);
+}
+.gold-frame__corner--tl { top: -6px;    left: -6px; }
+.gold-frame__corner--tr { top: -6px;    right: -6px;  transform: scaleX(-1); }
+.gold-frame__corner--bl { bottom: -6px; left: -6px;   transform: scaleY(-1); }
+.gold-frame__corner--br { bottom: -6px; right: -6px;  transform: scale(-1, -1); }
+
+.clock__time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-clock);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: lining-nums tabular-nums;   /* digits don't jiggle as time changes */
+  /* Gilded text: a gold gradient clipped to the letters */
+  background: linear-gradient(180deg, var(--gold-200) 0%, var(--gold-400) 45%, var(--gold-600) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.clock__period {                  /* AM / PM */
+  font-size: var(--fs-lg);
+  letter-spacing: var(--tracking-display);
+}
+
+.clock__date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+  font-size: var(--fs-lg);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--moon-100);
+}
+.clock__date::before,
+.clock__date::after {             /* small gold rules either side of the date */
+  content: "";
+  width: 48px;
+  height: 1px;
+  background: var(--gold-500);
+}
+
+
+/* ---------- 5b. Parchment card ------------------------------------------ */
+/* Structure: <article class="card"><header class="card__header">…</header>
+              <div class="card__body">…</div></article>
+
+   How the edge works (and why it's built this way):
+   - ::before holds the parchment itself and is masked by deckle-mask.svg,
+     a 9-slice image, which gives the rough, deckled edge.
+   - A mask also clips shadows, so the drop shadow lives on ::after, a
+     blurred dark shape behind the parchment. It's static and painted once.
+   - The card's real content sits on top and is never masked. */
+
+.card {
+  position: relative;
+  isolation: isolate;             /* keeps the pseudo-element layers inside the card */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  color: var(--color-text);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 40%, var(--parchment-50) 0%, var(--parchment-100) 45%, var(--parchment-200) 75%, var(--parchment-300) 100%);
+  box-shadow: var(--shadow-burn);
+  border-radius: var(--radius-sm);       /* fallback edge if masks aren't supported */
+}
+
+@supports (-webkit-mask-box-image: url("x.svg")) or (mask-border: url("x.svg")) {
+  .card::before {
+    border-radius: 0;
+    -webkit-mask-box-image: url("../assets/textures/deckle-mask.svg") 24 fill / 24px round;
+    mask-border: url("../assets/textures/deckle-mask.svg") 24 fill / 24px round;
+  }
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 10px 4px -8px;
+  z-index: -2;
+  background: rgb(0 0 0 / 0.6);
+  border-radius: var(--radius-md);
+  filter: blur(14px);
+}
+
+.card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--parchment-400);
+  /* a second, fainter rule just below the first: like a ledger */
+  box-shadow: 0 3px 0 -2px rgb(184 151 94 / 0.45);
+}
+
+.card__icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--gold-600);
+}
+
+.card__title {
+  flex: 1;
+  font-size: var(--fs-lg);
+  color: var(--ink-700);
+}
+
+.card__body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.card__note {                     /* muted helper line, e.g. "connects in Phase 3" */
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+/* Little burgundy tag pinned over the card's top edge: marks sample/placeholder
+   content. Absolutely positioned so it never crowds the title. */
+.tag {
+  position: absolute;
+  top: -10px;
+  right: var(--space-5);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
+  padding: 2px var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--parchment-100);
+  background: var(--burgundy-500);
+  border-radius: var(--radius-sm);
+}
+
+/* Ruled list used inside cards (events, groceries…) */
+.ruled-list > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  border-bottom: 1px dashed rgb(184 151 94 / 0.55);
+}
+.ruled-list > li:last-child { border-bottom: none; }
+
+
+/* ---------- 5c. Wax seal & seal nav ------------------------------------- */
+
+.seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--seal-size);
+  height: var(--seal-size);
+  border-radius: var(--radius-seal);
+  background: radial-gradient(circle at 38% 32%, var(--burgundy-400) 0%, var(--burgundy-500) 45%, var(--burgundy-700) 100%);
+  box-shadow: var(--shadow-seal);
+  color: var(--gold-300);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.seal::before {                   /* the pressed ring where the stamp went in */
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.seal svg { width: 34px; height: 34px; }
+
+.seal--forest {
+  background: radial-gradient(circle at 38% 32%, var(--forest-400) 0%, var(--forest-500) 45%, var(--forest-700) 100%);
+}
+
+.nav {
+  position: relative;
+  z-index: var(--z-nav);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding-top: var(--space-3);
+  /* a gold rule that fades out toward both sides, like a stone ledge's edge */
+  background: linear-gradient(90deg, transparent, var(--gold-600) 20%, var(--gold-600) 80%, transparent) top / 100% 1px no-repeat;
+}
+
+.nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 120px;               /* the whole column is the tap target */
+  padding-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--moon-300);
+}
+
+.nav__item:active .seal { transform: scale(0.94); }
+
+/* Active view: gold ring + candle glow around its seal, brighter label */
+.nav__item.is-active { color: var(--gold-300); }
+.nav__item.is-active .seal {
+  box-shadow: var(--shadow-seal), 0 0 0 3px var(--gold-500), var(--glow-candle);
+}
