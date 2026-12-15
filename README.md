@@ -8,7 +8,7 @@ a little drifting candle-lit dust.
 It's a plain HTML, CSS and JavaScript web app: no framework, no build step and no
 logins. Everything is meant to be read and tweaked by hand.
 
-**Status:** Phases 1 (app shell) and 2 (weather and countdowns) are complete. The calendar is next.
+**Status:** Phases 1–3 (app shell, weather and countdowns, calendar) are complete. The grocery list is next.
 
 ---
 
@@ -17,10 +17,10 @@ logins. Everything is meant to be read and tweaked by hand.
 | Feature | Status |
 |---|---|
 | **App shell**: gold-framed live clock and date, wax-seal navigation, night-stone background, candle glow, dust motes | ✅ Built |
-| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | 🟡 Weather and Countdowns are live; Events and Groceries show sample content |
+| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | 🟡 Events, Weather and Countdowns are live; Groceries shows sample content |
 | **Weather**: current °F and conditions, today's high/low, 3-day forecast, hand-drawn icons, works offline | ✅ Built |
 | **Countdowns**: the next 3 on Today ("12 days until 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
-| **Calendar**: view-only iCloud calendar through a small Cloudflare proxy | ⏳ Phase 3 |
+| **Calendar**: one or more iCloud calendars, color-coded. Today's events on the Today screen; tap for a 7-day **This Week** view. Repeating events, all-day events and time zones handled; works offline | ✅ Built |
 | **Grocery list**: add, check off and clear by touch | ⏳ Phase 4 |
 | **Photo slideshow**: photos uploaded on the tablet, stored on the tablet | ⏳ Phase 5 |
 | **Polish**: settings, night dimming, keep-awake, offline mode, backup/export | ⏳ Phase 6 |
@@ -91,20 +91,103 @@ The local home-screen icon is only a preview. Keeping the screen awake, offline
 mode and long-term storage need HTTPS, so the real install comes from the Cloudflare
 Pages address.
 
-## Deploying (Cloudflare Pages)
+## Calendar setup
 
-*Planned for Phase 3, when the calendar proxy arrives.*
+The calendar shows **public iCloud calendar links**. They're read by a small
+Cloudflare function (`functions/api/calendar.js`), because iCloud doesn't let
+web pages fetch them directly. Each link is stored as a secret setting called
+`ICS_URLS` and never appears in the code.
 
-- **Framework preset:** None. **Build command:** none. **Output directory:** `/`.
-- **Calendar feeds:** your iCloud calendar's public feed address goes in a Pages
-  environment variable called `ICS_URLS` (comma-separated for more than one).
-  It is never put in the code.
-- **Proxy:** `functions/api/calendar.js` will serve `/api/calendar?feed=N`, and it
-  only fetches the addresses in `ICS_URLS`.
-- **Public files:** the whole folder is served, including this README and `CLAUDE.md`.
-  Neither contains secrets.
-- **Locking it down:** consider protecting the site with Cloudflare Access (free),
-  because anyone with the URL could otherwise read the calendar.
+> **Treat the link like a password.** Anyone who has it can read that calendar.
+> That's why it lives only in `.dev.vars` (ignored by git) and in Cloudflare's
+> encrypted settings.
+
+### 1. Get the public link from iCloud
+
+Only calendars stored **in iCloud** can be shared this way: not "On My iPhone"
+calendars and not calendars you subscribe to. For a calendar someone else shared
+with you, the owner has to make it public.
+
+**On an iPhone or iPad**
+1. Open **Calendar** and tap **Calendars** at the bottom.
+2. Tap the **ⓘ** next to the calendar you want.
+3. Scroll down and turn on **Public Calendar**.
+4. Tap **Share Link…**, then **Copy**.
+
+**Or on iCloud.com** (any computer)
+1. Go to [icloud.com/calendar](https://www.icloud.com/calendar) and sign in.
+2. In the calendar list, click the **share icon** next to the calendar.
+3. Tick **Public Calendar** and click **Copy Link**.
+
+The link looks like `webcal://p52-caldav.icloud.com/published/2/MTIz…`.
+Paste it as-is; the function changes `webcal://` to `https://` itself.
+Repeat for each calendar you want on the wall. Menu wording can vary slightly
+between iOS and macOS versions.
+
+### 2. Choose names and colors (optional)
+
+In `js/config.js`, `CALENDAR.feeds` gives each link a label and a color, **in the
+same order as the links**. Leave `label: ''` to use the calendar's own iCloud
+name. Colors: `burgundy`, `forest`, `gold`, `sapphire`, `plum`, `copper`.
+
+### 3. Test it on your computer with Wrangler
+
+Wrangler is Cloudflare's tool for running Pages Functions locally. It runs
+through `npx`, so nothing is added to the project.
+
+1. **Install Node.js** (the LTS version from [nodejs.org](https://nodejs.org)) if
+   `node --version` doesn't print a version.
+2. **Add your links:** copy the template and paste your link(s) into it:
+   ```sh
+   cp .dev.vars.example .dev.vars
+   open -e .dev.vars          # or any text editor
+   ```
+   ```
+   ICS_URLS="webcal://p52-caldav.icloud.com/published/2/AAAA…,webcal://p52-caldav.icloud.com/published/2/BBBB…"
+   ```
+   `.dev.vars` is in `.gitignore`, so your links can't be committed by accident.
+3. **Start the app and the function together:**
+   ```sh
+   npx wrangler pages dev . --compatibility-date=2026-12-01
+   ```
+   The first run downloads Wrangler (answer **y** if asked). When it says
+   `Ready on http://localhost:8788`, open that address.
+4. **Check the function on its own:** open http://localhost:8788/api/calendar.
+   Each calendar should show `"ok": true` and a long `"ics"` text.
+5. **On the tablet:** start it with `--ip 0.0.0.0` added, then open
+   `http://<your computer's address>:8788` (the same address `dev-server.py`
+   prints, with port 8788).
+
+Stop it with **Ctrl+C**. If you change `.dev.vars`, restart Wrangler.
+
+**If something's wrong**
+
+| You see | Meaning |
+|---|---|
+| "The calendar needs its Cloudflare helper." | The page is being served by `dev-server.py`, which can't run the function. Use Wrangler. |
+| "No calendar connected yet." | `ICS_URLS` is empty: `.dev.vars` is missing or not in the folder you ran Wrangler from. |
+| `"ok": false, "error": "HTTP 404"` | That link is wrong, or the calendar is no longer public. Copy it again. |
+| A burgundy "1 calendar offline" tag | One link failed; the others still show, along with that calendar's last good copy. |
+
+New events show up after iCloud publishes them (this can take a while),
+plus up to 10 minutes of Cloudflare caching and the app's 15-minute refresh.
+
+### 4. Deploy to Cloudflare Pages
+
+1. Push the project to GitHub, then in the Cloudflare dashboard go to
+   **Workers & Pages → Create → Pages → Connect to Git** and choose the repository.
+2. Build settings: **Framework preset:** None · **Build command:** (empty) ·
+   **Output directory:** `/`.
+3. In the Pages project, open **Settings → Variables and Secrets**, add
+   `ICS_URLS` as a **Secret** with the same value as in `.dev.vars`, and save.
+4. **Redeploy** (settings apply to the next deployment). Then open
+   `https://<your-project>.pages.dev/api/calendar` to check it.
+
+- **The whole folder is served**, including this README and `CLAUDE.md`. Neither
+  contains secrets.
+- **Consider Cloudflare Access** (free) to put a one-time email login in front of the
+  site. Otherwise anyone who finds the URL can see your calendar through
+  `/api/calendar`.
 
 ## Project structure
 
@@ -118,28 +201,37 @@ the-portal/
 │   ├── theme.css           The design system: colors, fonts, spacing, cards, seals, nav, ambient effects
 │   └── views/
 │       ├── today.css       "Today at a glance" grid and its cards
-│       └── countdowns.css  The full-screen countdown editor
+│       ├── countdowns.css  The full-screen countdown editor
+│       └── calendar.css    The This Week view
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
 │   ├── config.js           Your settings: location, temperature unit, refresh times
-│   ├── router.js           Switches views from the URL hash (#today, #groceries, #photos)
+│   ├── router.js           Switches views from the URL hash (#today, #calendar, #groceries, #photos)
 │   ├── lib/
+│   │   ├── calendar-data.js  Fetches, caches and serves calendar events (no UI)
+│   │   ├── ics.js          Reads .ics files: time zones, repeats, edits, all-day
 │   │   ├── dates.js        Date/time formatting
 │   │   ├── dom.js          el() and icon() helpers for building the page safely
 │   │   └── store.js        localStorage wrapper (portal:* keys)
+│   ├── vendor/
+│   │   └── ical.js         Mozilla's iCalendar library, v2.2.1 (MPL-2.0, unmodified)
 │   └── features/
 │       ├── clock.js        Live clock and date
 │       ├── weather.js      Weather card (Open-Meteo), refresh + offline cache
 │       ├── countdowns.js   Countdown data + the Today card
 │       ├── countdowns-panel.js  Full-screen add/edit/delete editor
+│       ├── calendar.js     Today's events card
+│       ├── calendar-week.js  The 7-day This Week view
 │       └── ambient.js      Drifting dust motes
+├── functions/
+│   └── api/calendar.js     Cloudflare Pages Function: GET /api/calendar
+├── .dev.vars.example       Template for your local calendar links (copy to .dev.vars)
 └── assets/
     ├── icons/              App icon (SVG source + PNGs for home screens)
     └── textures/           stone.svg (wall), deckle-mask.svg (torn parchment edge)
 ```
 
-Planned additions are listed in `CLAUDE.md`: `js/lib/` helpers, more features,
-`functions/api/calendar.js`, and a CSS file per view.
+Planned additions are listed in `CLAUDE.md`.
 
 ## How it fits together
 
@@ -171,6 +263,19 @@ Planned additions are listed in `CLAUDE.md`: `js/lib/` helpers, more features,
   - **Day changes:** the card updates itself at midnight.
   - **Quick emoji:** to change the list, edit `QUICK_EMOJI` in
     `js/features/countdowns-panel.js`.
+- **Calendar:**
+  - **Today card:** today's events, all-day first, then by time, each with a dot
+    in its calendar's color. Finished events fade. If they don't all fit, the
+    last line says "+ N more today".
+  - **This Week:** tap the card. It shows seven columns starting today; all-day
+    events are solid colored bars. A busy day scrolls, with a "more ▾" hint.
+    Go back with **‹ Today** or the Today seal.
+  - **Refreshing:** every 15 minutes, when the screen wakes and when the Wi-Fi
+    comes back. Two weeks of events are kept for offline use. If a calendar
+    can't be reached, its last good copy stays up with a burgundy tag.
+  - **Reading .ics files:** `js/lib/ics.js` uses Mozilla's ical.js for the tricky
+    parts: repeating events, skipped dates, edited single occurrences, all-day
+    and multi-day events, and time zones.
 
 ## Customizing the look
 

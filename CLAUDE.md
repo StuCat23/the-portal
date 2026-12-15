@@ -27,12 +27,13 @@ in the spirit of a Skylight calendar. Adults only, no logins, touch-first.
 - **Hosting:** Cloudflare Pages, serving the static files as-is.
 - **Calendar proxy:** iCloud .ics feeds don't send CORS headers, so the browser can't fetch them directly. A tiny Cloudflare Pages Function at `functions/api/calendar.js` fetches the feed server-side and returns it.
   - Feed URLs live in a Cloudflare **environment variable** (`ICS_URLS`, comma-separated), not in client code or localStorage.
-  - The client requests `/api/calendar?feed=0`, `?feed=1`, and so on. The function **only** fetches URLs from that list, so it is never an open proxy.
-  - Rewrite `webcal://` to `https://`. Cache responses for about 10 minutes at the edge.
+  - `GET /api/calendar` fetches **every** URL in that list in parallel and returns one JSON response: `{ fetchedAt, calendars: [{ index, ok, ics } | { index, ok: false, error }] }`, in `ICS_URLS` order. The client can't pass a URL, so the function is never an open proxy. Errors never echo a URL.
+  - Rewrite `webcal://` to `https://`. Cache each feed for 10 minutes at the edge. `503 { error: "not-configured" }` means `ICS_URLS` is unset.
+  - The client parses the ICS (`js/lib/ics.js`) and colors events per calendar from `CALENDAR.feeds` in `config.js`. Local secrets go in `.dev.vars` (gitignored); `.dev.vars.example` is the committed template.
 - **Weather:** [Open-Meteo](https://open-meteo.com/). It needs no API key and allows CORS, so the browser calls it directly.
 - **Local dev:** ES modules don't work from `file://`, so serve the folder.
   - `python3 dev-server.py` serves the static site on port 8000 with caching off, so the tablet always gets fresh files. It prints the LAN address for the tablet.
-  - `npx wrangler pages dev .` runs the static site and the Pages Function together (needed from Phase 3).
+  - `npx wrangler pages dev . --compatibility-date=2026-12-01` runs the static site and the Pages Function together on port 8788. It reads `.dev.vars`, and `--ip 0.0.0.0` makes it reachable from the tablet. For tests without real links, `--binding "ICS_URLS=http://127.0.0.1:8001/test.ics"` with a local test server works.
   - Nothing is installed into the repo. There is no `package.json`.
 
 ## Target device
@@ -57,6 +58,7 @@ the-portal/
 ├── styleguide.html           (planned) dev-only page showing every component and token
 ├── manifest.webmanifest      home-screen / fullscreen config
 ├── dev-server.py             local no-cache dev server (prints the tablet URL)
+├── .dev.vars.example         template for local secrets (ICS_URLS); copy to .dev.vars, which is gitignored
 ├── _headers                  (planned) Cloudflare Pages response headers (caching, security)
 ├── css/
 │   ├── theme.css             THE design system: tokens, base, ambient layers, app frame and shared
@@ -65,22 +67,24 @@ the-portal/
 │   └── views/                one file per view
 │       ├── today.css
 │       ├── countdowns.css    the full-screen countdown editor
-│       ├── calendar.css      (planned)
+│       ├── calendar.css      the This Week view
 │       ├── groceries.css     (planned)
 │       ├── photos.css        (planned)
 │       └── settings.css      (planned)
 ├── js/
 │   ├── app.js                entry point: FEATURES list → loads each module (isolated), starts the router
-│   ├── config.js             hand-edited home settings: LOCATION (city, lat, lon), WEATHER (units, refresh)
-│   ├── router.js             hash routing (#today, #groceries, #photos; later #calendar, #settings)
+│   ├── config.js             hand-edited home settings: LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead)
+│   ├── router.js             hash routing (#today, #calendar, #groceries, #photos; later #settings). A view's data-nav picks which seal lights up
 │   ├── lib/                  shared helpers with no UI of their own
 │   │   ├── dom.js            el() element builder, icon() sprite helper
 │   │   ├── store.js          localStorage wrapper: namespaced, versioned JSON
 │   │   ├── photo-db.js       IndexedDB wrapper for photo Blobs
-│   │   ├── ics.js            .ics parser + recurrence (RRULE/EXDATE) expansion
+│   │   ├── ics.js            wraps vendor/ical.js: VTIMEZONEs, RRULE/EXDATE/RECURRENCE-ID expansion, all-day → plain events in a date range
+│   │   ├── calendar-data.js  fetches /api/calendar, caches, refreshes; getEventsForDay(), getCalendars(), getStatus(); fires portal:calendar-updated
 │   │   ├── dates.js          Intl-based formatting (time, long date, weekday) + local YYYY-MM-DD helpers
 │   │   ├── idle.js           idle detection (for screensaver / night dim)
 │   │   └── schedule.js       minute-aligned timers, refresh intervals, nightly reload
+│   ├── vendor/               third-party code, unmodified: ical.js (+ ical.js.LICENSE)
 │   └── features/             one file per feature; each owns its own DOM and data
 │       ├── ambient.js        spawns dust motes, toggles flicker
 │       ├── clock.js          big clock + date
@@ -88,13 +92,14 @@ the-portal/
 │       ├── countdowns.js     countdown data + Today card (next 3 upcoming; past ones hidden)
 │       ├── countdowns-panel.js  full-screen add/edit/delete editor (a <dialog>), opened from the card
 │       ├── today.js          composes the home screen ("today at a glance")
-│       ├── calendar.js       fetches feeds, calendar view, exposes today's events
+│       ├── calendar.js       Today's events card (rows fit to the available height; tap → #calendar)
+│       ├── calendar-week.js  "This Week": 7 rolling day columns, all-day bars + timed chips
 │       ├── groceries.js      the grocery list
 │       ├── photos.js         upload, resize, manage, slideshow
 │       └── settings.js       location, units, feeds, slideshow, night mode, backup
 ├── functions/
 │   └── api/
-│       └── calendar.js       Pages Function: GET /api/calendar?feed=N → text/calendar
+│       └── calendar.js       Pages Function: GET /api/calendar → JSON with every feed's ICS text
 └── assets/
     ├── icons/                app icon (icon.svg) + PNGs rendered from it (apple-touch-icon, 192, 512)
     └── textures/             static textures: stone.svg (wall tile), deckle-mask.svg (card edge)
@@ -107,7 +112,7 @@ the-portal/
 - **Every file starts with a header comment** stating what it does, what data it reads or writes (storage keys), and what it depends on.
 - Comments explain *why*, not *what*. Write for an owner who has some coding experience and will tweak things by hand.
 - Prefer clear, boring code over clever code. Don't add a helper or abstraction until it's needed twice.
-- Don't add libraries. If something seems to need one (for example, .ics recurrence), write a small, scoped version in `js/lib/` and document its limits.
+- Don't add libraries without the owner's OK. The one approved so far is **ical.js 2.2.1** (Mozilla, MPL-2.0) for .ics parsing. It's vendored unmodified as `js/vendor/ical.js` with its license beside it, and only `js/lib/ics.js` imports it. Vendored files are never edited; to update one, replace the file and note the version.
 
 ### JavaScript
 - Use ES modules with named exports. Avoid default exports and globals; `app.js` is the only entry point.
@@ -230,6 +235,15 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   --engrave-light: rgb(255 240 200 / 0.5); /* highlight under engraved brass text */
   --mote-color:  rgb(255 236 200 / 0.9);
 
+  /* Calendar colors (one per calendar; chosen in js/config.js → CALENDAR.feeds).
+     All dark enough to carry parchment-colored text on the all-day bars. */
+  --cal-burgundy: var(--burgundy-500);
+  --cal-forest:   var(--forest-500);
+  --cal-gold:     #84601f;
+  --cal-sapphire: #2f4f86;
+  --cal-plum:     #5e3566;
+  --cal-copper:   #94522a;
+
   /* Semantic aliases: features should prefer these */
   --color-bg: var(--night-900);
   --color-surface: var(--parchment-100);
@@ -287,6 +301,8 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   --shadow-seal: inset 0 -4px 8px rgb(0 0 0 / 0.45), inset 0 3px 6px rgb(255 255 255 / 0.15), 0 4px 10px rgb(0 0 0 / 0.5);
   --shadow-brass: inset 0 1px 0 var(--gold-200), inset 0 -2px 0 var(--gold-700), 0 3px 8px rgb(0 0 0 / 0.5);
   --glow-candle: 0 0 24px var(--candle-glow);
+  --shadow-chip: 0 1px 2px rgb(110 70 25 / 0.18);      /* small chips on parchment */
+  --shadow-bar:  inset 0 -2px 0 rgb(0 0 0 / 0.2);      /* solid colored bars */
 
   /* Motion */
   --dur-press: 100ms;
@@ -319,6 +335,8 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **Modifiers:** named per card for grid placement (`.card--events`, `.card--weather`…). Add `.card--quiet` (lower contrast) when it's needed.
   - **`.tag`:** a small burgundy label pinned over the card's top edge (for example, "Sample" or "Offline"). `.tag--quiet` (gold on night stone) is for normal status, such as the weather's "City · updated time".
   - **`.ruled-list`:** rows of at least 52px separated by dashed ink rules, used for events, countdowns and groceries.
+  - **`.card__more`:** a right-aligned Cinzel "This week ›" line at the bottom of a tappable card.
+- **Calendar colors:** `--cal-burgundy|forest|gold|sapphire|plum|copper`, picked per feed in `config.js`. JS sets `--event-color` on an event, and `.cal-dot` (a small wax drop), chip edges and all-day bars read it. All are dark enough to carry parchment-colored text.
 - **Wax-seal button (`.seal`):**
   - **Shape:** a circle of `--seal-size` with `--radius-seal`.
   - **Color:** a `--burgundy-400` → `--burgundy-700` radial gradient with `--shadow-seal`, and a gold SVG icon in the center. Use `--forest-*` for "add" or "done" seals.
@@ -344,11 +362,12 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 ### Layout (1180 × 820 landscape)
 - Three rows: the gold-framed clock masthead (every view), the active view, and the seal nav (`--nav-height`).
 - **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (Weather's own height) and the second gets the rest:
-  - **Left:** Events (tall; "tomorrow" can go at the bottom later).
+  - **Left:** Events (tall; the whole card opens This Week, and "This week ›" sits at the bottom).
   - **Middle:** Weather on top, Countdowns below (3 compact rows; the whole card is a button that opens the editor, marked by a "Tap to edit" tag).
   - **Right:** Groceries (tall).
 - **Other views** fill the middle row with parchment cards.
-- **Calendar and Settings** have no nav seal yet. Open question: reach them by tapping the Events card and a long-press on the clock, or add more seals.
+- **This Week** (`#calendar`) has no seal: tap the Events card to open it, and use the "‹ Today" plate or the Today seal (lit via `data-nav="today"`) to go back. It's one card: a header (title, range, legend, back plate) over 7 rolling day columns.
+- **Settings** has no way in yet. Open question: a long-press on the clock, or a fourth seal.
 
 ## Data (localStorage keys, to be finalized per feature)
 
@@ -357,7 +376,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 | `portal:settings:v1` | `{ location: {lat, lon, name}, units: "F"\|"C", feeds: [{label, color}], slideshowSeconds, idleMinutes, nightDim: {from, to}, ambient: true }` |
 | `portal:groceries:v1` | `[{ id, text, done, addedAt }]` |
 | `portal:countdowns:v1` | `[{ id, title, date: "YYYY-MM-DD", emoji }]`. `emoji` is `""` for none. Past dates are hidden from Today but kept, so they can be re-dated or deleted. |
-| `portal:calendar-cache:v1` | `{ fetchedAt, feeds: [{ index, ics }] }`, the last good copy, for offline use |
+| `portal:calendar-cache:v1` | `{ fetchedAt, calendars: [{ index, sourceName }], events: [{ key, calendar, title, location, allDay, start: ms, end: ms }] }`. Parsed events from yesterday to `daysAhead` (14) days out, not raw ICS (which can be megabytes). |
 | `portal:weather-cache:v1` | `{ fetchedAt, latitude, longitude, data: <Open-Meteo response> }`. It's only used if it matches `config.js` and covers today. |
 
 IndexedDB database `portal-photos`, store `photos`: `{ id, blob, width, height, addedAt }`.
