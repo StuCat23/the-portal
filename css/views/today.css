@@ -1,0 +1,108 @@
+/* ==========================================================================
+   views/today.css: "Today at a glance" layout
+   --------------------------------------------------------------------------
+   Layout at 1180 × 820 (landscape):
+
+     ┌────────────┬───────────┬────────────┐
+     │            │  Weather  │            │
+     │   Events   ├───────────┤  Groceries │
+     │            │ Countdowns│            │
+     └────────────┴───────────┴────────────┘
+
+   Uses only tokens from theme.css.
+   ========================================================================== */
+
+#view-today {
+  display: grid;
+  /* minmax(0, …) keeps the ratios exact instead of letting content widen a column */
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "events weather   groceries"
+    "events countdown groceries";
+  gap: var(--gutter);
+}
+#view-today[hidden] { display: none; }
+
+#view-today .card--events     { grid-area: events; }
+#view-today .card--weather    { grid-area: weather; }
+#view-today .card--countdowns { grid-area: countdown; }
+#view-today .card--groceries  { grid-area: groceries; }
+
+
+/* ---- Events (sample rows) ---- */
+
+.event__time {
+  flex: none;
+  width: 96px;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+.event__dot {                     /* calendar color: a tiny wax drop */
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-seal);
+  background: var(--dot, var(--burgundy-500));
+}
+
+.event__title { flex: 1; font-weight: 600; }
+
+
+/* ---- Weather (sample) ---- */
+
+.weather__now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.weather__icon { width: 64px; height: 64px; color: var(--gold-600); }
+.weather__temp {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-900);
+}
+.weather__desc { font-style: italic; color: var(--ink-700); }
+
+
+/* ---- Countdowns (sample) ---- */
+
+.countdown__days {
+  flex: none;
+  min-width: 64px;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  text-align: center;
+  color: var(--burgundy-500);
+}
+.countdown__label { flex: 1; line-height: 1.15; }
+.countdown__unit  { display: block; font-size: var(--fs-sm); font-style: italic; color: var(--ink-500); }
+
+
+/* ---- Groceries (sample) ---- */
+
+.grocery__box {                   /* hand-inked checkbox */
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink-700);
+  border-radius: 4px;
+  color: var(--forest-500);
+}
+.grocery__box svg { width: 22px; height: 22px; }
+
+.grocery.is-done .grocery__text {
+  color: var(--ink-500);
+  text-decoration: line-through;
+  text-decoration-color: var(--forest-500);
+  text-decoration-thickness: 2px;
+}
+
