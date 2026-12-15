@@ -255,24 +255,40 @@
 }
 
 
-/* ---- Groceries (sample) ---- */
+/* ---- Groceries (js/features/groceries-card.js) ---- */
 
-.grocery__box {                   /* hand-inked checkbox */
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--ink-700);
-  border-radius: 4px;
-  color: var(--forest-500);
+.card--groceries {
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
 }
-.grocery__box svg { width: 22px; height: 22px; }
+.card--groceries:active { transform: scale(0.99); }
+.card--groceries .card__body { display: flex; flex-direction: column; }
 
-.grocery.is-done .grocery__text {
+.groceries-summary {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--ink-700);
+}
+.groceries-summary__done {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--ink-500);
-  text-decoration: line-through;
-  text-decoration-color: var(--forest-500);
-  text-decoration-thickness: 2px;
 }
 
+.grocery-peek__emoji { flex: none; width: 1.4em; text-align: center; }
+.grocery-peek__text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.grocery-peek__more,
+.groceries-empty {
+  font-style: italic;
+  color: var(--ink-500);
+}
+.groceries-empty { padding-top: var(--space-4); text-align: center; }

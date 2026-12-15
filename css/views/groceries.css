@@ -1,0 +1,205 @@
+/* ==========================================================================
+   views/groceries.css: the Groceries screen (#groceries)
+   --------------------------------------------------------------------------
+   Built by js/features/groceries.js (list) and groceries-add.js (add card).
+   ┌──────────────── List (wide) ───────────────┬──── Add item ────┐
+   │ 🥕 PRODUCE        │ 🥫 PANTRY               │ [Add an item…](+)│
+   │ ☐ Bananas         │ ☐ Rice                  │ categories (4×2) │
+   │ ☑ A̶p̶p̶l̶e̶s̶          │ 🧻 HOUSEHOLD            │ Often added      │
+   └────────────────────────────────────────────┴──────────────────┘
+   (The small card on the Today screen is styled in today.css.)
+   ========================================================================== */
+
+#view-groceries {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--gutter);
+}
+#view-groceries[hidden] { display: none; }
+
+
+/* ---- The list card ---- */
+
+#view-groceries .groceries__clear {
+  flex: none;
+  padding: 0 var(--space-5);
+}
+#view-groceries .groceries__clear:disabled { opacity: 0.45; }
+
+#view-groceries .groceries__body {
+  overflow-y: auto;                  /* scrolls by touch when the list is long */
+  overscroll-behavior: contain;
+}
+
+/* Two newspaper-style columns; groups flow from one to the next. */
+#view-groceries .groceries__groups {
+  columns: 2;
+  column-gap: var(--space-6);
+  column-rule: var(--border-gold-thin);
+}
+
+#view-groceries .grocery-group { margin-bottom: var(--space-3); }
+
+#view-groceries .grocery-group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+  break-after: avoid;                /* never leave a title alone at a column's foot */
+}
+#view-groceries .grocery-group__emoji { font-size: var(--fs-body); }
+
+#view-groceries .grocery { break-inside: avoid; }
+
+/* The whole row is the button */
+#view-groceries .grocery__button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap-min);
+  text-align: left;
+  font-size: var(--fs-body);
+  color: var(--ink-900);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+#view-groceries .grocery__button:active { transform: scale(0.98); }
+
+/* Hand-inked checkbox; the tick stamps in when checked */
+#view-groceries .grocery__box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--ink-700);
+  border-radius: 5px 4px 6px 4px;   /* slightly uneven, as if drawn by hand */
+  color: var(--forest-500);
+}
+#view-groceries .grocery__box svg {
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+  transform: scale(0.4) rotate(-12deg);
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+#view-groceries .grocery.is-done .grocery__box svg { opacity: 1; transform: none; }
+
+#view-groceries .grocery__text {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+}
+
+/* The ink strike: a tapered quill line that draws itself left to right.
+   Only transform animates (it's scaled from zero width). */
+#view-groceries .grocery__text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ink-700), var(--ink-900) 60%, var(--ink-700));
+  border-radius: 40% 60% 50% 50% / 100%;   /* tapered ends, like a nib lifting */
+  transform: scaleX(0) rotate(-1.2deg);
+  transform-origin: left center;
+  transition: transform var(--dur-med) var(--ease-out);
+}
+#view-groceries .grocery.is-done .grocery__text { color: var(--ink-500); }
+#view-groceries .grocery.is-done .grocery__text::after { transform: scaleX(1) rotate(-1.2deg); }
+
+#view-groceries .groceries__empty {
+  padding-top: var(--space-7);
+  text-align: center;
+  font-style: italic;
+  color: var(--ink-500);
+}
+#view-groceries .groceries__empty-title {
+  font-size: var(--fs-lg);
+  color: var(--ink-700);
+}
+
+
+/* ---- The "Add item" card ---- */
+
+#view-groceries .grocery-add__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+#view-groceries .grocery-add__form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+#view-groceries .grocery-add__input { flex: 1; min-width: 0; }
+#view-groceries .grocery-add__submit { --seal-size: var(--tap-min); flex: none; }
+#view-groceries .grocery-add__submit svg { width: 30px; height: 30px; }
+
+/* Category picker: 4 + 3 compact chips, emoji over label */
+#view-groceries .grocery-add__cats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+#view-groceries .grocery-add__cat {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 var(--space-1);
+  font-size: var(--fs-sm);
+  border-radius: var(--radius-md);
+}
+#view-groceries .grocery-add__cat-emoji { font-size: var(--fs-body); line-height: 1; }
+
+#view-groceries .grocery-add__quick-title {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--parchment-400);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+
+#view-groceries .grocery-add__quick {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#view-groceries .grocery-add__quick.is-editing .chip {
+  box-shadow: inset 0 0 0 2px var(--burgundy-400), var(--shadow-chip);
+}
+#view-groceries .grocery-add__forget {
+  font-size: var(--fs-lg);
+  line-height: 1;
+  color: var(--burgundy-500);
+}
+#view-groceries .grocery-add__hint {
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--ink-500);
+}
+
+
+/* ---- While typing (body.is-typing, theme.css 5h) ----
+   The on-screen keyboard covers roughly the bottom half of the screen, so
+   drop the card heading too: the field, categories and the first row of
+   suggestions then sit in the top ~420px. */
+body.is-typing #view-groceries .grocery-add .card__header { display: none; }

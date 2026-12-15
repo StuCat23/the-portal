@@ -326,7 +326,7 @@ body.is-paused .mote { animation-play-state: paused; }
 .view[hidden] { display: none; }
 
 
-/* Placeholder views (Groceries, Photos) until their phases are built */
+/* Placeholder views (Photos) until their phases are built */
 
 .view--placeholder {
   display: grid;
@@ -803,3 +803,69 @@ button.seal:active { transform: scale(0.94); }
 .panel__close { --seal-size: 64px; flex: none; }
 
 .panel__body { flex: 1; min-height: 0; }
+
+
+/* ---------- 5g. Chips, count seal, text button --------------------------- */
+
+/* Chip: a parchment pill button (category picker, quick-add). --tap-min tall. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  font-size: var(--fs-body);
+  line-height: 1;
+  color: var(--ink-900);
+  background: var(--parchment-50);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--parchment-400), var(--shadow-chip);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.chip:active { transform: scale(0.95); }
+.chip.is-selected {
+  background: var(--gold-wash);
+  box-shadow: inset 0 0 0 3px var(--gold-500);
+  font-weight: 600;
+}
+
+/* Count seal: a small burgundy wax drop holding a number (e.g. items to buy) */
+.count-seal {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--parchment-50);
+  background: radial-gradient(circle at 38% 32%, var(--burgundy-400), var(--burgundy-700));
+  border-radius: var(--radius-seal);
+  box-shadow: var(--shadow-seal);
+  font-variant-numeric: lining-nums;
+}
+
+/* Text button: small Cinzel link-style action ("Edit"), still a full-size tap target */
+.text-button {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--gold-700);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+
+/* ---------- 5h. Typing mode ---------------------------------------------- */
+/* While an on-screen keyboard is up for a list-style input, fold away the
+   clock and the nav so the input and its controls stay above the keyboard.
+   Set by features (e.g. groceries-add.js) via body.is-typing. */
+
+body.is-typing .masthead,
+body.is-typing .nav { display: none; }
+body.is-typing .app { grid-template-rows: minmax(0, 1fr); }

@@ -26,6 +26,8 @@ const FEATURES = [
   { name: 'countdowns', root: '.card--countdowns', view: 'today' },
   { name: 'calendar', root: '.card--events', view: 'today' },
   { name: 'calendar-week', root: '#view-calendar', view: 'calendar' },
+  { name: 'groceries-card', root: '.card--groceries', view: 'today' },
+  { name: 'groceries', root: '#view-groceries', view: 'groceries' },
 ];
 
 async function loadFeature({ name, root, view }) {
