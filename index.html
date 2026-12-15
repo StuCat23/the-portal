@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/views/today.css">
   <link rel="stylesheet" href="css/views/countdowns.css">
+  <link rel="stylesheet" href="css/views/calendar.css">
 
   <script type="module" src="js/app.js"></script>
 </head>
@@ -151,21 +152,13 @@
     <!-- ===== View: Today at a glance ===== -->
     <main class="view" id="view-today" data-route="today">
 
-      <article class="card card--events">
+      <!-- Filled in by js/features/calendar.js; tapping opens the This Week view -->
+      <article class="card card--events" role="button" tabindex="0" aria-label="Today's events. Tap for this week.">
         <header class="card__header">
           <svg class="card__icon" aria-hidden="true"><use href="#i-calendar"/></svg>
           <h2 class="card__title">Today's Events</h2>
-          <span class="tag">Sample</span>
         </header>
-        <div class="card__body">
-          <ul class="ruled-list">
-            <li><span class="event__time">7:30 AM</span><span class="event__dot"></span><span class="event__title">School drop-off</span></li>
-            <li><span class="event__time">12:00 PM</span><span class="event__dot" style="--dot: var(--forest-500)"></span><span class="event__title">Lunch with Gran</span></li>
-            <li><span class="event__time">4:15 PM</span><span class="event__dot" style="--dot: var(--gold-500)"></span><span class="event__title">Swim lessons</span></li>
-            <li><span class="event__time">6:30 PM</span><span class="event__dot"></span><span class="event__title">Family supper</span></li>
-          </ul>
-          <p class="card__note">Your iCloud calendar will appear here (Phase 3).</p>
-        </div>
+        <div class="card__body"></div>
       </article>
 
       <!-- Filled in by js/features/weather.js; set the location in js/config.js -->
@@ -209,6 +202,21 @@
       </article>
 
     </main>
+
+    <!-- ===== View: This Week (js/features/calendar-week.js) =====
+         No seal of its own: data-nav keeps the Today seal lit. -->
+    <section class="view" id="view-calendar" data-route="calendar" data-nav="today" hidden>
+      <article class="card week">
+        <header class="week__header">
+          <svg class="card__icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+          <h2 class="card__title week__title">This Week</h2>
+          <span class="week__range" data-week="range"></span>
+          <ul class="week__legend" data-week="legend" aria-label="Calendars"></ul>
+          <a class="plate week__back" href="#today">‹ Today</a>
+        </header>
+        <div class="week__grid" data-week="grid"></div>
+      </article>
+    </section>
 
     <!-- ===== View: Groceries (placeholder) ===== -->
     <section class="view view--placeholder" id="view-groceries" data-route="groceries" hidden>

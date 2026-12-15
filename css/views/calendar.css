@@ -1,0 +1,187 @@
+/* ==========================================================================
+   views/calendar.css: the "This Week" view (#calendar)
+   --------------------------------------------------------------------------
+   One parchment card: a header (title, date range, calendar legend, back
+   plate) over seven day columns. Built by js/features/calendar-week.js.
+   Event colors come from --event-color, set per event from the calendar.
+   ========================================================================== */
+
+#view-calendar {
+  display: flex;
+  min-height: 0;
+}
+
+#view-calendar .week {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--space-4);
+}
+
+
+/* ---- Header ---- */
+
+.week__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--parchment-400);
+}
+
+.week__title { flex: none; }
+
+.week__range {
+  font-size: var(--fs-body);
+  font-style: italic;
+  color: var(--ink-700);
+}
+
+.week__legend {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--ink-700);
+}
+.week__legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.week__back {
+  flex: none;
+  padding: 0 var(--space-5);
+}
+
+
+/* ---- Seven columns ---- */
+
+.week__grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.week__day {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-2) var(--space-2) 0;
+  border-left: 1px dashed var(--parchment-400);
+}
+.week__day:first-child { border-left: none; }
+.week__day.is-today {
+  background: var(--gold-wash);
+  border-radius: var(--radius-md);
+  border-left-color: transparent;
+}
+.week__day.is-today + .week__day { border-left-color: transparent; }
+
+.week__day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  font-family: var(--font-display);
+  color: var(--ink-700);
+}
+.week__weekday { font-size: var(--fs-sm); font-weight: 600; }
+.week__date {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-900);
+  font-variant-numeric: lining-nums;
+}
+.week__day.is-today .week__weekday { color: var(--burgundy-500); }
+
+.week__events {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  overflow-y: auto;                   /* a busy day scrolls by touch */
+  overscroll-behavior: contain;
+}
+
+/* "more ▾" hint over the bottom of a column that has more to scroll */
+.week__day { position: relative; }
+.week__day.has-more::after {
+  content: "more ▾";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-5) 0 var(--space-1);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--burgundy-500);
+  background: linear-gradient(transparent, var(--parchment-100) 60%);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  pointer-events: none;           /* taps and swipes go to the list underneath */
+}
+
+.week__free {
+  padding-top: var(--space-4);
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--ink-500);
+}
+
+
+/* ---- Event chips ---- */
+
+/* Timed: a parchment chip with a colored left edge */
+.week-event {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-2);
+  background: var(--parchment-50);
+  border-left: 4px solid var(--event-color);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  box-shadow: var(--shadow-chip);
+  line-height: 1.12;
+}
+.week-event.is-past { opacity: 0.45; }
+
+.week-event__time {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--ink-700);
+}
+
+.week-event__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-900);
+  /* up to 3 lines, then "…" */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* All-day: a solid bar in the calendar's color */
+.week-event--allday {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--parchment-50);
+  background: var(--event-color);
+  border-left: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-bar);
+}

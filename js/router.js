@@ -3,7 +3,9 @@
    --------------------------------------------------------------------------
    The URL hash names the visible view: #today, #groceries, #photos.
    Each view is an element with data-route="NAME" (id "view-NAME"). Nav links
-   with a matching data-route get the .is-active class.
+   with a matching data-route get the .is-active class. A view without its
+   own seal can light up another one with data-nav, e.g. the week view
+   (#calendar) has data-nav="today".
 
    Features can register for a view (see app.js) to be told when it appears
    (onShow) or disappears (onHide), so hidden views can pause their timers.
@@ -43,8 +45,9 @@ function showRouteFromHash() {
 
   views.forEach((v) => { v.hidden = v !== target; });
 
+  const navRoute = target.dataset.nav || route;
   document.querySelectorAll('.nav__item[data-route]').forEach((link) => {
-    const active = link.dataset.route === route;
+    const active = link.dataset.route === navRoute;
     link.classList.toggle('is-active', active);
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');

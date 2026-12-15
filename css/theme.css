@@ -66,6 +66,15 @@
   --engrave-light: rgb(255 240 200 / 0.5); /* highlight under engraved brass text */
   --mote-color:  rgb(255 236 200 / 0.9);
 
+  /* Calendar colors (one per calendar; chosen in js/config.js → CALENDAR.feeds).
+     All dark enough to carry parchment-colored text on the all-day bars. */
+  --cal-burgundy: var(--burgundy-500);
+  --cal-forest:   var(--forest-500);
+  --cal-gold:     #84601f;
+  --cal-sapphire: #2f4f86;
+  --cal-plum:     #5e3566;
+  --cal-copper:   #94522a;
+
   /* Semantic aliases: features should prefer these */
   --color-bg: var(--night-900);
   --color-surface: var(--parchment-100);
@@ -123,6 +132,8 @@
   --shadow-seal: inset 0 -4px 8px rgb(0 0 0 / 0.45), inset 0 3px 6px rgb(255 255 255 / 0.15), 0 4px 10px rgb(0 0 0 / 0.5);
   --shadow-brass: inset 0 1px 0 var(--gold-200), inset 0 -2px 0 var(--gold-700), 0 3px 8px rgb(0 0 0 / 0.5);
   --glow-candle: 0 0 24px var(--candle-glow);
+  --shadow-chip: 0 1px 2px rgb(110 70 25 / 0.18);      /* small chips on parchment */
+  --shadow-bar:  inset 0 -2px 0 rgb(0 0 0 / 0.2);      /* solid colored bars */
 
   /* Motion */
   --dur-press: 100ms;
@@ -544,6 +555,28 @@ body.is-paused .mote { animation-play-state: paused; }
   color: var(--gold-300);
   background: var(--night-700);
   border: var(--border-gold-thin);
+}
+
+/* "See more" line at the bottom of a tappable card: "This week ›" */
+.card__more {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--gold-700);
+}
+
+/* A calendar's color, as a small wax drop. Set --event-color on it or a parent. */
+.cal-dot {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-seal);
+  background: var(--event-color, var(--cal-burgundy));
 }
 
 /* Ruled list used inside cards (events, groceries…) */

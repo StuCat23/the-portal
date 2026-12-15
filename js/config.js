@@ -23,3 +23,20 @@ export const WEATHER = {
   refreshMinutes: 30,              // how often to fetch a new forecast
   retryMinutes: 5,                 // how soon to try again after a failure
 };
+
+/** The family calendar(s). The calendar LINKS are not here: they're secret,
+    so they live in Cloudflare as the ICS_URLS setting (see README →
+    "Calendar setup"). This list only gives each one a label and a color,
+    in the same order as the links in ICS_URLS. Leave label '' to use the
+    calendar's own name from iCloud.
+    Colors: 'burgundy', 'forest', 'gold', 'sapphire', 'plum', 'copper'. */
+export const CALENDAR = {
+  feeds: [
+    { label: '', color: 'burgundy' },   // 1st link in ICS_URLS
+    { label: '', color: 'forest' },     // 2nd
+    { label: '', color: 'sapphire' },   // 3rd
+  ],
+  refreshMinutes: 15,   // how often to fetch the calendars
+  retryMinutes: 5,      // how soon to try again after a failure
+  daysAhead: 14,        // how far ahead to read (and keep for offline use)
+};

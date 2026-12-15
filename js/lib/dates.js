@@ -72,3 +72,23 @@ export function msUntilMidnight(from = new Date()) {
   const midnight = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
   return midnight - from;
 }
+
+/** Local midnight at the start of the given day. */
+export function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** The same time of day, n calendar days later (safe across daylight-saving changes). */
+export function addDays(date, n) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + n);
+  return d;
+}
+
+const monthDayFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+
+/** "Dec 15 – 21" (or "Dec 29 – Jan 4"). Falls back to two dates on older browsers. */
+export function formatDateRange(start, end) {
+  if (typeof monthDayFormat.formatRange === 'function') return monthDayFormat.formatRange(start, end);
+  return `${monthDayFormat.format(start)} – ${monthDayFormat.format(end)}`;
+}
