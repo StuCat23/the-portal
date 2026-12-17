@@ -1,17 +1,20 @@
 /* ==========================================================================
-   features/clock.js: the big gold-framed clock and date
+   features/clock.js: the gold bar's title, date and time
    --------------------------------------------------------------------------
-   Fills the [data-clock="time" | "period" | "date"] elements inside the root.
+   Fills the [data-clock="title" | "date" | "time" | "period"] elements
+   inside the root (the masthead). The title comes from HOME.title in
+   config.js. (The timer beside the title is features/timer.js.)
    Uses the tablet's locale: 12-hour with AM/PM in the US, 24-hour elsewhere.
 
    Ticks once per minute, aligned to the start of each minute. Re-syncs
    when the page becomes visible again, because tablets freeze timers while
    asleep.
 
-   Reads/writes: nothing.  Depends on: lib/dates.js.
+   Reads/writes: nothing.  Depends on: lib/dates.js, config.js (HOME).
    ========================================================================== */
 
 import { timeParts, formatLongDate } from '../lib/dates.js';
+import { HOME } from '../config.js';
 
 let els = null;
 let timer = null;
@@ -22,6 +25,7 @@ export function init(root) {
     period: root.querySelector('[data-clock="period"]'),
     date: root.querySelector('[data-clock="date"]'),
   };
+  root.querySelector('[data-clock="title"]').textContent = HOME.title;
 
   tick();
   document.addEventListener('visibilitychange', () => {

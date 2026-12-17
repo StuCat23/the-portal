@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="css/views/groceries.css">
   <link rel="stylesheet" href="css/views/photos.css">
   <link rel="stylesheet" href="css/views/slideshow.css">
+  <link rel="stylesheet" href="css/views/timer.css">
 
   <script type="module" src="js/app.js"></script>
 </head>
@@ -138,21 +139,24 @@
 
   <div class="app">
 
-    <!-- ===== Gold-framed clock heading (js/features/clock.js) ===== -->
-    <header class="masthead">
-      <span class="masthead__flourish"></span>
-      <div class="gold-frame" id="clock">
+    <!-- ===== Gold-framed bar: title + timer on the left, date + time on the right =====
+         clock.js fills the [data-clock] parts; timer.js builds #timer. -->
+    <header class="masthead" id="clock">
+      <div class="gold-frame masthead__plaque">
         <svg class="gold-frame__corner gold-frame__corner--tl" aria-hidden="true"><use href="#i-corner"/></svg>
         <svg class="gold-frame__corner gold-frame__corner--tr" aria-hidden="true"><use href="#i-corner"/></svg>
         <svg class="gold-frame__corner gold-frame__corner--bl" aria-hidden="true"><use href="#i-corner"/></svg>
         <svg class="gold-frame__corner gold-frame__corner--br" aria-hidden="true"><use href="#i-corner"/></svg>
-        <div class="clock__time">
-          <span data-clock="time">--:--</span>
-          <span class="clock__period" data-clock="period"></span>
+        <h1 class="masthead__title" data-clock="title"></h1>
+        <div class="masthead__timer" id="timer"></div>
+        <div class="masthead__when">
+          <div class="clock__date" data-clock="date">&nbsp;</div>
+          <div class="clock__time">
+            <span data-clock="time">--:--</span>
+            <span class="clock__period" data-clock="period"></span>
+          </div>
         </div>
-        <div class="clock__date" data-clock="date">&nbsp;</div>
       </div>
-      <span class="masthead__flourish masthead__flourish--right"></span>
     </header>
 
     <!-- ===== View: Today at a glance ===== -->

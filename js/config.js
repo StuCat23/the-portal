@@ -11,6 +11,11 @@
    Reads/writes: nothing.  Depends on: nothing.
    ========================================================================== */
 
+/** The title on the left of the gold bar at the top of every screen. */
+export const HOME = {
+  title: 'The Portal',
+};
+
 /** Where the weather is for. CHANGE THESE to your town. */
 export const LOCATION = {
   city: 'Wilmington, NC',      // shown on the weather card
@@ -54,4 +59,13 @@ export const PHOTOS = {
   fadeSeconds: 3,
   maxEdge: 1920,
   quality: 0.85,
+};
+
+
+/* Kitchen timer (the button beside the title).
+   presets:      quick choices in minutes, shown in the timer panel.
+   alarmSeconds: how long the chime keeps ringing if nobody taps "Stop". */
+export const TIMER = {
+  presets: [1, 3, 5, 10, 15, 20, 30, 45, 60],
+  alarmSeconds: 60,
 };
