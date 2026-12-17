@@ -2,7 +2,7 @@
 <!--
   index.html: The Portal app shell
   ---------------------------------
-  Layout: gold-framed clock (top) · the active view (middle) · seal nav (bottom).
+  Layout: gold-framed bar with the title, seal nav, timer, date and time (top) · the active view.
   Each view is a <section class="view" id="view-NAME">; js/router.js shows the
   one named in the URL hash (#today, #groceries, #photos).
   Icons are SVG <symbol>s in the sprite below, used as <svg><use href="#i-…"/>,
@@ -120,6 +120,9 @@
       <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
         <path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>
       </symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="13.8" r="7.4"/><path d="M12 13.8V9.6M12 6.4V3.4M9.6 3.2h4.8M18 7.4l1.4-1.4"/>
+      </symbol>
       <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
         <path d="M12 5v14M5 12h14"/>
       </symbol>
@@ -139,7 +142,7 @@
 
   <div class="app">
 
-    <!-- ===== Gold-framed bar: title + timer on the left, date + time on the right =====
+    <!-- ===== Gold-framed bar: title + wax seals on the left, date + time on the right =====
          clock.js fills the [data-clock] parts; timer.js builds #timer. -->
     <header class="masthead" id="clock">
       <div class="gold-frame masthead__plaque">
@@ -148,9 +151,21 @@
         <svg class="gold-frame__corner gold-frame__corner--bl" aria-hidden="true"><use href="#i-corner"/></svg>
         <svg class="gold-frame__corner gold-frame__corner--br" aria-hidden="true"><use href="#i-corner"/></svg>
         <h1 class="masthead__title" data-clock="title"></h1>
+        <!-- Wax seals: router.js marks the active view; the timer is the third seal -->
+        <nav class="nav" aria-label="Main">
+          <a class="nav__item" href="#today" data-route="today" aria-label="Today">
+            <span class="seal"><svg aria-hidden="true"><use href="#i-candle"/></svg></span>
+          </a>
+          <a class="nav__item" href="#photos" data-route="photos" aria-label="Photos">
+            <span class="seal"><svg aria-hidden="true"><use href="#i-frame"/></svg></span>
+          </a>
+        </nav>
         <div class="masthead__timer" id="timer"></div>
         <div class="masthead__when">
-          <div class="clock__date" data-clock="date">&nbsp;</div>
+          <div class="clock__date">
+            <span class="masthead__date-long" data-clock="date">&nbsp;</span>
+            <span class="masthead__date-short" data-clock="date-short"></span>
+          </div>
           <div class="clock__time">
             <span data-clock="time">--:--</span>
             <span class="clock__period" data-clock="period"></span>
@@ -219,19 +234,6 @@
 
     <!-- ===== View: Photos (js/features/photos.js builds the card) ===== -->
     <section class="view" id="view-photos" data-route="photos" hidden></section>
-
-    <!-- ===== Bottom nav: wax seals (js/router.js marks the active one) ===== -->
-    <nav class="nav" aria-label="Main">
-      <a class="nav__item" href="#today" data-route="today">
-        <span class="seal"><svg aria-hidden="true"><use href="#i-candle"/></svg></span>
-        <span>Today</span>
-      </a>
-      <a class="nav__item" href="#photos" data-route="photos">
-        <span class="seal"><svg aria-hidden="true"><use href="#i-frame"/></svg></span>
-        <span>Photos</span>
-      </a>
-    </nav>
-
   </div>
 
   <!-- ===== Idle slideshow (js/features/slideshow.js): above everything ===== -->

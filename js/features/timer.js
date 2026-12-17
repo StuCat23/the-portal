@@ -1,8 +1,8 @@
 /* ==========================================================================
-   features/timer.js: the kitchen timer beside the title in the top bar
+   features/timer.js: the kitchen timer seal in the top bar
    --------------------------------------------------------------------------
-   The button shows "Timer" when idle and counts down ("4:32") while
-   running. Tapping it opens the timer panel (timer-panel.js) to pick a
+   A wax seal with a stopwatch; while running, the countdown ("4:32")
+   shows beside it. Tapping it opens the timer panel (timer-panel.js) to pick a
    time, start, pause, add minutes or stop.
 
    When it reaches zero, a full-screen "Time's up" appears over everything
@@ -33,6 +33,7 @@ const IDLE = { status: 'idle', lastMs: 5 * 60_000, durationMs: 0, endsAt: null, 
 
 let state = { ...IDLE, ...load(KEY, {}) };
 let button = null;
+let seal = null;
 let label = null;
 let panel = null;
 let alert = null;
@@ -43,7 +44,8 @@ let audio = null;
 
 export function init(root) {
   label = el('span', { class: 'timer-button__label' });
-  button = el('button', { class: 'timer-button', type: 'button' }, icon('i-hourglass', 'timer-button__icon'), label);
+  seal = el('span', { class: 'seal' }, icon('i-timer'));
+  button = el('button', { class: 'timer-button', type: 'button' }, seal, label);
   root.replaceChildren(button);
 
   panel = buildTimerPanel({
@@ -116,7 +118,8 @@ function tick() {
 
   const { status } = state;
   button.dataset.state = status;
-  label.textContent = status === 'idle' ? 'Timer'
+  seal.classList.toggle('is-lit', status !== 'idle');
+  label.textContent = status === 'idle' ? ''
     : status === 'done' ? 'Time’s up'
       : formatDuration(remaining());
   button.setAttribute('aria-label', status === 'idle' ? 'Kitchen timer'
@@ -140,7 +143,7 @@ function showAlert(ring) {
   if (!alert) {
     alert = el('dialog', { class: 'timer-alert', 'aria-labelledby': 'timer-alert-title' },
       el('div', { class: 'gold-frame timer-alert__box' },
-        icon('i-hourglass', 'timer-alert__icon'),
+        icon('i-timer', 'timer-alert__icon'),
         el('h2', { class: 'timer-alert__title', id: 'timer-alert-title' }, 'Time’s up'),
         el('p', { class: 'timer-alert__what' }),
         el('p', { class: 'timer-alert__hint' }, 'Tap anywhere to stop')));

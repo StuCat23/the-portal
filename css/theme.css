@@ -116,7 +116,6 @@
   /* Sizes */
   --tap-min: 64px;
   --seal-size: 72px;
-  --nav-height: 116px;
 
   /* Radii */
   --radius-sm: 6px;
@@ -130,6 +129,8 @@
   --shadow-card: 0 10px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
   --shadow-burn: inset 0 0 40px rgb(110 70 25 / 0.35), inset 0 0 8px rgb(80 45 15 / 0.4);
   --shadow-seal: inset 0 -4px 8px rgb(0 0 0 / 0.45), inset 0 3px 6px rgb(255 255 255 / 0.15), 0 4px 10px rgb(0 0 0 / 0.5);
+  --drop-seal: drop-shadow(0 3px 4px rgb(0 0 0 / 0.5));   /* filter: follows the seal's rough edge */
+  --drop-seal-lit: drop-shadow(0 0 1px var(--gold-300)) drop-shadow(0 0 1px var(--gold-400)) drop-shadow(0 0 7px var(--candle-glow));
   --shadow-brass: inset 0 1px 0 var(--gold-200), inset 0 -2px 0 var(--gold-700), 0 3px 8px rgb(0 0 0 / 0.5);
   --glow-candle: 0 0 24px var(--candle-glow);
   --shadow-chip: 0 1px 2px rgb(110 70 25 / 0.18);      /* small chips on parchment */
@@ -306,7 +307,7 @@ body.is-paused .mote { animation-play-state: paused; }
 
 
 /* ---------- 4. App frame ------------------------------------------------- */
-/* Three rows: the gold-framed top bar, the active view, the seal nav. */
+/* Two rows: the gold-framed top bar (which holds the seal nav), the active view. */
 
 .app {
   position: relative;
@@ -314,12 +315,12 @@ body.is-paused .mote { animation-play-state: paused; }
   height: 100vh;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr var(--nav-height);
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--space-4);
   padding:
     max(var(--space-4), env(safe-area-inset-top))
     max(var(--space-5), env(safe-area-inset-right))
-    env(safe-area-inset-bottom)
+    max(var(--space-5), env(safe-area-inset-bottom))
     max(var(--space-5), env(safe-area-inset-left));
 }
 
@@ -327,10 +328,10 @@ body.is-paused .mote { animation-play-state: paused; }
 .view[hidden] { display: none; }
 
 
-/* ---------- 5a. Gold-framed top bar (title, timer, date, time) --------- */
+/* ---------- 5a. Gold-framed top bar (title, seals, date, time) --------- */
 
 /* The bar across the top of every screen:
-   [Title] [Timer] ............................ [Date | Time]
+   [Title] (Today) (Photos) (Timer 4:32) ........ [Date | Time]
    It's one gold-framed night plaque (.gold-frame below) laid out in a row. */
 
 .masthead { min-width: 0; }
@@ -340,7 +341,7 @@ body.is-paused .mote { animation-play-state: paused; }
   align-items: center;
   gap: var(--space-5);
   min-width: 0;
-  padding: var(--space-2) var(--space-6);
+  padding: var(--space-4) var(--space-6);   /* keeps the seals clear of the inner gold line */
   text-align: left;
 }
 
@@ -360,7 +361,7 @@ body.is-paused .mote { animation-play-state: paused; }
   color: transparent;
 }
 
-.masthead__timer { flex: none; }
+.masthead__timer { flex: none; margin-left: calc(var(--space-4) - var(--space-5)); }   /* same spacing as between the nav seals */
 
 .masthead__when {
   margin-left: auto;
@@ -370,7 +371,15 @@ body.is-paused .mote { animation-play-state: paused; }
 }
 .masthead .clock__time { font-size: var(--fs-clock); }
 .masthead .clock__date { margin-top: 0; }
+.masthead .clock__date { white-space: nowrap; }
 .masthead .clock__date::before { display: none; }   /* one gold rule, between date and time */
+.masthead .clock__date::after { width: var(--space-5); }
+
+/* A set timer needs room for its countdown, so the date shortens meanwhile:
+   "Thursday, December 17" → "Thu, Dec 17" */
+.masthead__date-short { display: none; }
+.masthead:has([data-state="running"], [data-state="paused"], [data-state="done"]) .masthead__date-long  { display: none; }
+.masthead:has([data-state="running"], [data-state="paused"], [data-state="done"]) .masthead__date-short { display: inline; }
 
 .gold-frame {
   position: relative;
@@ -607,67 +616,70 @@ body.is-paused .mote { animation-play-state: paused; }
 
 
 /* ---------- 5c. Wax seal & seal nav ------------------------------------- */
+/* How the rough wax edge works:
+   - ::before is the wax: a color gradient under wax-rim.svg (lumps and
+     creases), cut to the uneven outline in wax-mask.svg.
+   - ::after is the smooth ring where the stamp was pressed in.
+   - A mask clips box-shadows, so the shadow (and the gold outline of the
+     active seal) is a static drop-shadow filter that follows the outline.
+     Never animate it; only transform changes on press. */
 
 .seal {
+  --wax-light: var(--burgundy-400);
+  --wax-mid:   var(--burgundy-500);
+  --wax-dark:  var(--burgundy-700);
   position: relative;
+  isolation: isolate;             /* keeps the wax layers behind the icon, inside the seal */
   display: grid;
   place-items: center;
   width: var(--seal-size);
   height: var(--seal-size);
-  border-radius: var(--radius-seal);
-  background: radial-gradient(circle at 38% 32%, var(--burgundy-400) 0%, var(--burgundy-500) 45%, var(--burgundy-700) 100%);
-  box-shadow: var(--shadow-seal);
   color: var(--gold-300);
+  filter: var(--drop-seal);
   transition: transform var(--dur-press) var(--ease-out);
 }
-.seal::before {                   /* the pressed ring where the stamp went in */
+.seal::before {
   content: "";
   position: absolute;
-  inset: 9px;
+  inset: -3%;                     /* the drips reach slightly past the button's box */
+  z-index: -1;
+  background:
+    url("../assets/textures/wax-rim.svg") center / 100% 100% no-repeat,
+    radial-gradient(circle at 38% 32%, var(--wax-light) 0%, var(--wax-mid) 45%, var(--wax-dark) 100%);
+  -webkit-mask: url("../assets/textures/wax-mask.svg") center / 100% 100% no-repeat;
+  mask: url("../assets/textures/wax-mask.svg") center / 100% 100% no-repeat;
+}
+.seal::after {                    /* the pressed ring where the stamp went in */
+  content: "";
+  position: absolute;
+  inset: 15%;
+  z-index: -1;
   border-radius: 50%;
   box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.12);
 }
-.seal svg { width: 34px; height: 34px; }
+.seal svg { width: 47%; height: 47%; }
 
 button.seal:active { transform: scale(0.94); }
 
 .seal--forest {
-  background: radial-gradient(circle at 38% 32%, var(--forest-400) 0%, var(--forest-500) 45%, var(--forest-700) 100%);
+  --wax-light: var(--forest-400);
+  --wax-mid:   var(--forest-500);
+  --wax-dark:  var(--forest-700);
 }
 
+/* Seals in the top bar: Today, Photos (the timer's seal is in views/timer.css) */
 .nav {
-  position: relative;
-  z-index: var(--z-nav);
+  flex: none;
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: var(--space-8);
-  padding-top: var(--space-3);
-  /* a gold rule that fades out toward both sides, like a stone ledge's edge */
-  background: linear-gradient(90deg, transparent, var(--gold-600) 20%, var(--gold-600) 80%, transparent) top / 100% 1px no-repeat;
+  gap: var(--space-4);
 }
-
-.nav__item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 120px;               /* the whole column is the tap target */
-  padding-bottom: var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: var(--tracking-display);
-  color: var(--moon-300);
-}
-
+.nav .seal,
+.masthead__timer .seal { --seal-size: var(--tap-min); }
 .nav__item:active .seal { transform: scale(0.94); }
 
-/* Active view: gold ring + candle glow around its seal, brighter label */
-.nav__item.is-active { color: var(--gold-300); }
-.nav__item.is-active .seal {
-  box-shadow: var(--shadow-seal), 0 0 0 3px var(--gold-500), var(--glow-candle);
-}
+/* Active view (or a timer that's set): gold outline + candle glow */
+.nav__item.is-active .seal,
+.seal.is-lit { filter: var(--drop-seal-lit); }
 
 
 /* ---------- 5d. Brass plate button -------------------------------------- */
@@ -879,9 +891,8 @@ button.seal:active { transform: scale(0.94); }
 
 /* ---------- 5h. Typing mode ---------------------------------------------- */
 /* While an on-screen keyboard is up for a list-style input, fold away the
-   clock and the nav so the input and its controls stay above the keyboard.
+   top bar so the input and its controls stay above the keyboard.
    Set by features (e.g. groceries-add.js) via body.is-typing. */
 
-body.is-typing .masthead,
-body.is-typing .nav { display: none; }
+body.is-typing .masthead { display: none; }
 body.is-typing .app { grid-template-rows: minmax(0, 1fr); }

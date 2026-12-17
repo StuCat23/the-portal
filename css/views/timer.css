@@ -1,50 +1,31 @@
 /* ==========================================================================
    views/timer.css: the kitchen timer (js/features/timer.js, timer-panel.js)
    --------------------------------------------------------------------------
-   - .timer-button: in the top bar beside the title; [data-state] is
+   - .timer-button: the wax seal in the top bar; [data-state] is
      idle | running | paused | done.
    - .timer-panel: the compact <dialog class="panel"> for setting it.
    - .timer-alert: the full-screen "Time's up" (above everything).
    ========================================================================== */
 
-/* ---- Button in the top bar ---- */
+/* ---- Button in the top bar: a wax seal, with the countdown beside it ---- */
 
 .timer-button {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-height: var(--tap-min);
-  padding: 0 var(--space-4);
-  font-family: var(--font-display);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  letter-spacing: var(--tracking-display);
-  color: var(--gold-300);
-  background: var(--night-800);
-  border: var(--border-gold-thin);
-  border-radius: var(--radius-md);
-  transition: transform var(--dur-press) var(--ease-out);
 }
-.timer-button:active { transform: scale(0.96); }
-.timer-button__icon { width: 26px; height: 26px; flex: none; }
+.timer-button:active .seal { transform: scale(0.94); }
 
-.timer-button[data-state="running"],
-.timer-button[data-state="paused"] {
-  border: var(--border-gold);
-  box-shadow: var(--glow-candle);
-}
-.timer-button[data-state="running"] .timer-button__label,
-.timer-button[data-state="paused"] .timer-button__label {
+.timer-button__label {
+  font-family: var(--font-display);
   font-size: var(--fs-lg);
+  font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--gold-200);
 }
-.timer-button[data-state="paused"] { opacity: 0.65; }
-.timer-button[data-state="done"] {
-  color: var(--parchment-50);
-  background: var(--burgundy-500);
-  border-color: var(--gold-400);
-}
+.timer-button[data-state="idle"] .timer-button__label { display: none; }
+.timer-button[data-state="paused"] .timer-button__label { opacity: 0.6; }
 
 
 /* ---- The setting panel: a compact sheet in the middle of the screen ---- */

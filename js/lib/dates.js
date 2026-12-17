@@ -9,6 +9,7 @@
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const longDateFormat = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+const compactDateFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 const weekdayShortFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
 
 /** "7:05 PM" */
@@ -32,6 +33,11 @@ export function timeParts(date) {
 /** "Tuesday, December 15" */
 export function formatLongDate(date) {
   return longDateFormat.format(date);
+}
+
+/** "Tue, Dec 15" */
+export function formatCompactDate(date) {
+  return compactDateFormat.format(date);
 }
 
 /** "Tue" */

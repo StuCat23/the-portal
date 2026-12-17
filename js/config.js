@@ -62,7 +62,7 @@ export const PHOTOS = {
 };
 
 
-/* Kitchen timer (the button beside the title).
+/* Kitchen timer (the stopwatch seal in the top bar).
    presets:      quick choices in minutes, shown in the timer panel.
    alarmSeconds: how long the chime keeps ringing if nobody taps "Stop". */
 export const TIMER = {

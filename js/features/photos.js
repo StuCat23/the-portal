@@ -114,7 +114,7 @@ function tile(photo) {
     el('img', { class: 'photo-tile__img', src: url, alt: '', loading: 'lazy', decoding: 'async' }),
     el('figcaption', { class: 'photo-tile__confirm' }, 'Tap again to delete'),
     el('button', { class: 'photo-tile__delete', type: 'button', 'aria-label': 'Delete photo' },
-      el('span', { class: 'photo-tile__seal' }, icon('i-close'))));
+      el('span', { class: 'seal photo-tile__seal' }, icon('i-close'))));
 }
 
 /** Empty the grid and free every thumbnail. */

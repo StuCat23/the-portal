@@ -1,9 +1,9 @@
 /* ==========================================================================
    features/clock.js: the gold bar's title, date and time
    --------------------------------------------------------------------------
-   Fills the [data-clock="title" | "date" | "time" | "period"] elements
+   Fills the [data-clock="title" | "date" | "date-short" | "time" | "period"] elements
    inside the root (the masthead). The title comes from HOME.title in
-   config.js. (The timer beside the title is features/timer.js.)
+   config.js. (The timer seal is features/timer.js.)
    Uses the tablet's locale: 12-hour with AM/PM in the US, 24-hour elsewhere.
 
    Ticks once per minute, aligned to the start of each minute. Re-syncs
@@ -13,7 +13,7 @@
    Reads/writes: nothing.  Depends on: lib/dates.js, config.js (HOME).
    ========================================================================== */
 
-import { timeParts, formatLongDate } from '../lib/dates.js';
+import { timeParts, formatLongDate, formatCompactDate } from '../lib/dates.js';
 import { HOME } from '../config.js';
 
 let els = null;
@@ -24,6 +24,7 @@ export function init(root) {
     time: root.querySelector('[data-clock="time"]'),
     period: root.querySelector('[data-clock="period"]'),
     date: root.querySelector('[data-clock="date"]'),
+    dateShort: root.querySelector('[data-clock="date-short"]'),
   };
   root.querySelector('[data-clock="title"]').textContent = HOME.title;
 
@@ -50,4 +51,5 @@ function render(now) {
   els.period.textContent = period;
   els.period.hidden = !period;
   els.date.textContent = formatLongDate(now);
+  els.dateShort.textContent = formatCompactDate(now);   // CSS picks one: short while a timer is set
 }

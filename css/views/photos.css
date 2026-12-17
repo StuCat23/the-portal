@@ -84,19 +84,7 @@
   width: var(--tap-min);
   height: var(--tap-min);
 }
-#view-photos .photo-tile__seal {
-  --seal-size: 40px;
-  display: grid;
-  place-items: center;
-  width: var(--seal-size);
-  height: var(--seal-size);
-  color: var(--gold-300);
-  background: radial-gradient(circle at 38% 32%, var(--burgundy-400), var(--burgundy-500) 45%, var(--burgundy-700));
-  border-radius: var(--radius-seal);
-  box-shadow: var(--shadow-seal);
-  transition: transform var(--dur-press) var(--ease-out);
-}
-#view-photos .photo-tile__seal svg { width: 20px; height: 20px; }
+#view-photos .photo-tile__seal { --seal-size: 44px; }
 #view-photos .photo-tile__delete:active .photo-tile__seal { transform: scale(0.9); }
 
 /* "Tap again to delete" band, shown after the first tap */
@@ -116,7 +104,7 @@
   transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 #view-photos .photo-tile.is-armed { box-shadow: 0 0 0 3px var(--burgundy-400), var(--shadow-photo); }
-#view-photos .photo-tile.is-armed .photo-tile__seal { box-shadow: var(--shadow-seal), 0 0 0 3px var(--gold-400); }
+#view-photos .photo-tile.is-armed .photo-tile__seal { filter: var(--drop-seal-lit); }
 #view-photos .photo-tile.is-armed .photo-tile__confirm { opacity: 1; transform: none; }
 #view-photos .photo-tile.is-deleting { opacity: 0.4; }
 

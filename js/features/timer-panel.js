@@ -56,7 +56,7 @@ export function buildTimerPanel(api) {
     dialog = el('dialog', { class: 'panel timer-panel', 'aria-labelledby': 'timer-panel-title' },
       el('div', { class: 'card panel__sheet' },
         el('header', { class: 'panel__header' },
-          icon('i-hourglass', 'panel__icon'),
+          icon('i-timer', 'panel__icon'),
           el('h2', { class: 'panel__title', id: 'timer-panel-title' }, 'Timer'),
           close),
         el('div', { class: 'panel__body timer-panel__body' },
