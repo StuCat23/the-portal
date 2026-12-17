@@ -16,7 +16,7 @@ logins. Everything is meant to be read and tweaked by hand.
 
 | Feature | Status |
 |---|---|
-| **App shell**: gold-framed live clock and date, wax-seal navigation, night-stone background, candle glow, dust motes | ✅ Built |
+| **App shell**: a slim gold-framed top bar (your home's title, a kitchen timer, the date and time), wax-seal navigation, night-stone background, candle glow, dust motes | ✅ Built |
 | **Today at a glance**: Events, Weather, Countdowns and Groceries cards | ✅ Built |
 | **Weather**: current °F and conditions, today's high/low, 3-day forecast, hand-drawn icons, works offline | ✅ Built |
 | **Countdowns**: the next 3 on Today ("12 days until 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
@@ -193,7 +193,7 @@ plus up to 10 minutes of Cloudflare caching and the app's 15-minute refresh.
 
 ```
 the-portal/
-├── index.html              App shell: clock masthead, one view per route, seal nav, icon sprite
+├── index.html              App shell: gold top bar, one view per route, seal nav, icon sprite
 ├── manifest.webmanifest    Full-screen / home-screen settings
 ├── dev-server.py           Local no-cache server that prints the tablet URL
 ├── CLAUDE.md               Project goals, conventions and design system (for AI-assisted work)
@@ -205,7 +205,8 @@ the-portal/
 │       ├── calendar.css    The This Week view
 │       ├── groceries.css   The Groceries screen
 │       ├── photos.css      The Photos screen
-│       └── slideshow.css   The idle slideshow
+│       ├── slideshow.css   The idle slideshow
+│       └── timer.css       The kitchen timer
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
 │   ├── config.js           Your settings: location, temperature unit, refresh times
@@ -223,7 +224,9 @@ the-portal/
 │   ├── vendor/
 │   │   └── ical.js         Mozilla's iCalendar library, v2.2.1 (MPL-2.0, unmodified)
 │   └── features/
-│       ├── clock.js        Live clock and date
+│       ├── clock.js        Title, date and time in the top bar
+│       ├── timer.js        Kitchen timer (button, countdown, "Time's up" + chime)
+│       ├── timer-panel.js  Its panel for setting the time
 │       ├── weather.js      Weather card (Open-Meteo), refresh + offline cache
 │       ├── countdowns.js   Countdown data + the Today card
 │       ├── countdowns-panel.js  Full-screen add/edit/delete editor
@@ -309,6 +312,16 @@ Planned additions are listed in `CLAUDE.md`.
     (and says so); adding something that was checked off un-checks it.
   - **On Today:** the card shows how many items are left to buy and the
     first few; tap it to open the list.
+- **Top bar and kitchen timer:**
+  - **Title:** change `HOME.title` in `js/config.js` (it shows on every screen).
+  - **Timer:** tap **Timer** beside the title, pick a preset or adjust with
+    −1 / +1 / +5 min, and tap **Start**. The bar counts down; tap it to pause,
+    add time or stop (Stop takes two taps). When it reaches zero, a full-screen
+    "Time's up" appears with a repeating chime (for `TIMER.alarmSeconds`); tap
+    anywhere to stop it. A running timer survives a reload, and the photo
+    slideshow waits while a timer is set. Presets are in `TIMER.presets`.
+  - **Sound on an iPad:** the chime is a browser sound, so silent mode can mute
+    it; the "Time's up" screen shows either way.
 - **Photos and the slideshow:**
   - **Adding:** on the Photos screen tap **Add photos** and pick as many as you
     like from the photo library. Each is shrunk to at most 1920px on its long

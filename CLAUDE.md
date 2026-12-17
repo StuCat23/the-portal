@@ -5,7 +5,7 @@ in the spirit of a Skylight calendar. Adults only, no logins, touch-first.
 
 ## Goals
 
-1. **Today at a glance (home screen)**: a large clock and date, today's events, current weather and forecast, and countdowns ("12 days until Grandma visits").
+1. **Today at a glance (home screen)**: a gold top bar (home title, kitchen timer, date and time), today's events, current weather and forecast, and countdowns ("12 days until Grandma visits").
 2. **Calendar**: a view-only family calendar read from one or more iCloud public calendar (.ics) feeds.
 3. **Grocery list**: added to, checked off and cleared by touch on the wall screen.
 4. **Photo slideshow**: photos uploaded into the app on the tablet and stored on the tablet.
@@ -54,7 +54,7 @@ in the spirit of a Skylight calendar. Adults only, no logins, touch-first.
 the-portal/
 ├── CLAUDE.md                 ← this file
 ├── README.md                 setup, local dev, deploy and tablet-install steps (for humans)
-├── index.html                app shell: clock masthead + one view per route + seal nav; inline SVG icon sprite
+├── index.html                app shell: gold top bar (title, timer, date, time) + one view per route + seal nav; inline SVG icon sprite
 ├── styleguide.html           (planned) dev-only page showing every component and token
 ├── manifest.webmanifest      home-screen / fullscreen config
 ├── dev-server.py             local no-cache dev server (prints the tablet URL)
@@ -71,10 +71,11 @@ the-portal/
 │       ├── groceries.css     the Groceries screen (list + add card, ink strike, typing mode)
 │       ├── photos.css        the Photos screen (header plates, thumbnail grid, two-tap delete)
 │       ├── slideshow.css     the idle slideshow overlay (crossfade layers, Ken Burns keyframes, corner clock)
+│       ├── timer.css         the kitchen timer: top-bar button, setting panel, "Time's up" alert
 │       └── settings.css      (planned)
 ├── js/
 │   ├── app.js                entry point: FEATURES list → loads each module (isolated), starts the router
-│   ├── config.js             hand-edited home settings: LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize)
+│   ├── config.js             hand-edited home settings: LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize), HOME (title), TIMER (presets, alarmSeconds)
 │   ├── router.js             hash routing (#today, #calendar, #groceries, #photos; later #settings). A view's data-nav picks which seal lights up
 │   ├── lib/                  shared helpers with no UI of their own
 │   │   ├── dom.js            el() element builder, icon() sprite helper
@@ -90,7 +91,9 @@ the-portal/
 │   ├── vendor/               third-party code, unmodified: ical.js (+ ical.js.LICENSE)
 │   └── features/             one file per feature; each owns its own DOM and data
 │       ├── ambient.js        spawns dust motes, toggles flicker
-│       ├── clock.js          big clock + date
+│       ├── clock.js          top bar: title (HOME.title) + date + time
+│       ├── timer.js          kitchen timer button in the top bar; state, ticking, "Time's up" alert + Web Audio chime; isTimerActive()
+│       ├── timer-panel.js    its setting panel (presets, ±min, Start / Pause / Stop), built by timer.js
 │       ├── weather.js        Open-Meteo: current temp/conditions, today's high/low, 3-day forecast; cached for offline
 │       ├── countdowns.js     countdown data + Today card (next 3 upcoming; past ones hidden)
 │       ├── countdowns-panel.js  full-screen add/edit/delete editor (a <dialog>), opened from the card
@@ -272,7 +275,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   --fs-lg:    1.875rem;  /* 30px: card titles */
   --fs-xl:    2.5rem;    /* 40px: view headings, weather temp */
   --fs-2xl:   3.5rem;    /* 56px */
-  --fs-clock: 5.75rem;   /* 92px: the clock (fits the 820px-tall layout) */
+  --fs-clock: 3.25rem;   /* 52px: the time in the top bar */
   --lh-tight: 1.1;
   --lh-body:  1.35;
   --tracking-display: 0.06em;
@@ -351,7 +354,8 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Brass plate button (`.plate`):** a rectangle at least `--tap-min` tall. Fill it with a `--gold-300` → `--gold-600` linear gradient and give it `--shadow-brass`. Label it in Cinzel in `--gold-700`, with a 1px light `text-shadow` so it looks engraved. Used for text actions (Clear checked, Save, Cancel) and setting toggles.
   - `.plate--danger` is burgundy with parchment text, for destructive actions. Use a two-tap confirm: the first tap adds `.is-armed` (a gold ring) and changes the label to "Tap again to delete", and the confirm expires after 3s.
 - **Seal nav (bottom):** a `--nav-height` row under a fading gold rule, holding three centered wax seals (Today, Groceries, Photos) with Cinzel labels beneath. Each whole column is the tap target. The active seal gets a gold ring and `--glow-candle`, and its label turns gold.
-- **Gold-framed masthead (clock):** a night-blue plaque with a double gold rule (border plus inset shadow ring), filigree corners (`#i-corner`, mirrored per corner) and tapering gold flourishes leading in from both sides. The time is gilded text (a gold gradient clipped to the letters) with tabular numerals and a smaller AM/PM, and the italic date sits between short gold rules. It is visible on every view.
+- **Gold-framed top bar (`.masthead`):** one full-width night-blue plaque (`.gold-frame`) with a double gold rule (border plus inset shadow ring) and filigree corners (`#i-corner`, mirrored per corner), about 84px tall. Left: the home title (`HOME.title`, gilded Cinzel `--fs-xl`) and the kitchen timer button. Right: the italic date, a short gold rule, then the gilded time (`--fs-clock`, tabular numerals, smaller AM/PM). It is visible on every view.
+- **Kitchen timer:** `.timer-button` in the bar (`[data-state]` idle | running | paused | done; running shows the countdown at `--fs-lg`). It opens a compact `.panel` (`.timer-panel`). When it ends, `.timer-alert` (a full-screen `<dialog>`, above the slideshow) shows "Time's up" while a Web Audio chime repeats for `TIMER.alarmSeconds`; any tap stops it. The slideshow won't start while a timer is set.
 - **Inputs (`.field` > `.field__label` + `.field__input`):** a parchment fill with a gold underline (like ink on a ledger line), at least `--tap-min` tall, in `--fs-body` text (24px, which also stops iOS zooming on focus). Focus gets a `--color-focus` ring. Use native `type="date"` for dates. `.form-message` (`.is-error` burgundy, `.is-ok` forest) gives one line of feedback.
 - **Full-screen panel (`<dialog class="panel">` > `.card.panel__sheet`):** an editor opened with `showModal()`. It sits above everything, and Escape closes it. A header holds the icon, a Cinzel title and a close seal (`i-close`). Build it once in JS and reuse it.
 - **Chip (`.chip`):** a parchment pill button, `--tap-min` tall; `.is-selected` gets a gold ring and wash. Used for the grocery category picker and quick-add items.
@@ -373,7 +377,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Off switches:** `prefers-reduced-motion`, a Settings toggle, the slideshow and night-dim mode all switch every ambient effect off.
 
 ### Layout (1180 × 820 landscape)
-- Three rows: the gold-framed clock masthead (every view), the active view, and the seal nav (`--nav-height`).
+- Three rows: the gold-framed top bar (every view), the active view, and the seal nav (`--nav-height`).
 - **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (Weather's own height) and the second gets the rest:
   - **Left:** Events (tall; the whole card opens This Week, and "This week ›" sits at the bottom).
   - **Middle:** Weather on top, Countdowns below (3 compact rows; the whole card is a button that opens the editor, marked by a "Tap to edit" tag).
@@ -391,6 +395,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 | `portal:settings:v1` | `{ location: {lat, lon, name}, units: "F"\|"C", feeds: [{label, color}], slideshowSeconds, idleMinutes, nightDim: {from, to}, ambient: true }` |
 | `portal:groceries:v1` | `[{ id, text, category, done, addedAt: ms, doneAt: ms\|null }]`. `category` is one of `produce dairy meat pantry frozen household other` (`CATEGORIES` in `lib/groceries-data.js`). |
 | `portal:grocery-history:v1` | `{ "<lowercase name>": { text, category, count, lastAdded: ms } }`. Every add, for quick-add chips and category guesses. Capped at 80 names; the least recently added are forgotten. |
+| `portal:timer:v1` | `{ status: "idle"\|"running"\|"paused"\|"done", lastMs, durationMs, endsAt: ms\|null, remainingMs: ms\|null }`. Saved as the end time, so a running timer survives a reload. |
 | `portal:countdowns:v1` | `[{ id, title, date: "YYYY-MM-DD", emoji }]`. `emoji` is `""` for none. Past dates are hidden from Today but kept, so they can be re-dated or deleted. |
 | `portal:calendar-cache:v1` | `{ fetchedAt, calendars: [{ index, sourceName }], events: [{ key, calendar, title, location, allDay, start: ms, end: ms }] }`. Parsed events from yesterday to `daysAhead` (14) days out, not raw ICS (which can be megabytes). |
 | `portal:weather-cache:v1` | `{ fetchedAt, latitude, longitude, data: <Open-Meteo response> }`. It's only used if it matches `config.js` and covers today. |
