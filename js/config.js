@@ -40,3 +40,18 @@ export const CALENDAR = {
   retryMinutes: 5,      // how soon to try again after a failure
   daysAhead: 14,        // how far ahead to read (and keep for offline use)
 };
+
+
+/* Photos and the idle slideshow.
+   idleMinutes:  start the slideshow after this long with no touches.
+   slideSeconds: how long each photo stays up (the zoom runs over this time).
+   fadeSeconds:  length of the crossfade between photos.
+   maxEdge / quality: photos are shrunk to this size (px, longest edge) and
+     JPEG quality when added. 1920 is plenty for a 10–11" screen. */
+export const PHOTOS = {
+  idleMinutes: 3,
+  slideSeconds: 12,
+  fadeSeconds: 3,
+  maxEdge: 1920,
+  quality: 0.85,
+};

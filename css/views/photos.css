@@ -1,0 +1,133 @@
+/* ==========================================================================
+   views/photos.css: the Photos screen (#photos)
+   --------------------------------------------------------------------------
+   Built by js/features/photos.js: one card with a header (count, status,
+   Start slideshow, Add photos) over a scrolling grid of thumbnails.
+   The slideshow itself is styled in slideshow.css.
+   ========================================================================== */
+
+#view-photos { display: grid; }
+#view-photos[hidden] { display: none; }
+
+#view-photos .photos__header { gap: var(--space-4); }
+
+#view-photos .photos__heading {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+#view-photos .photos__meta {
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--ink-500);
+}
+#view-photos .photos__status {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#view-photos .plate:disabled { opacity: 0.45; }
+#view-photos .photos__add { padding: 0 var(--space-5); cursor: pointer; }
+#view-photos .photos__add svg { width: 24px; height: 24px; }
+
+/* The real file input is invisible; the brass label opens it. */
+#view-photos .photos__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+/* ---- Thumbnail grid ---- */
+
+#view-photos .photos__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-auto-rows: max-content;
+  gap: var(--space-4);
+  padding: var(--space-1) var(--space-1) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A photo "mounted" on the parchment: thin gold edge, soft shadow */
+#view-photos .photo-tile {
+  position: relative;
+  margin: 0;                         /* <figure> has a default side margin */
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--parchment-300);
+  border: var(--border-gold-thin);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-photo);
+}
+#view-photos .photo-tile__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Delete: a 64px tap area holding a smaller burgundy seal in the corner */
+#view-photos .photo-tile__delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+}
+#view-photos .photo-tile__seal {
+  --seal-size: 40px;
+  display: grid;
+  place-items: center;
+  width: var(--seal-size);
+  height: var(--seal-size);
+  color: var(--gold-300);
+  background: radial-gradient(circle at 38% 32%, var(--burgundy-400), var(--burgundy-500) 45%, var(--burgundy-700));
+  border-radius: var(--radius-seal);
+  box-shadow: var(--shadow-seal);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+#view-photos .photo-tile__seal svg { width: 20px; height: 20px; }
+#view-photos .photo-tile__delete:active .photo-tile__seal { transform: scale(0.9); }
+
+/* "Tap again to delete" band, shown after the first tap */
+#view-photos .photo-tile__confirm {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  text-align: center;
+  color: var(--parchment-50);
+  background: var(--burgundy-500);
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+#view-photos .photo-tile.is-armed { box-shadow: 0 0 0 3px var(--burgundy-400), var(--shadow-photo); }
+#view-photos .photo-tile.is-armed .photo-tile__seal { box-shadow: var(--shadow-seal), 0 0 0 3px var(--gold-400); }
+#view-photos .photo-tile.is-armed .photo-tile__confirm { opacity: 1; transform: none; }
+#view-photos .photo-tile.is-deleting { opacity: 0.4; }
+
+#view-photos .photos__empty {
+  grid-column: 1 / -1;
+  padding: var(--space-8) var(--space-7) 0;
+  text-align: center;
+  font-style: italic;
+  color: var(--ink-500);
+}
+#view-photos .photos__empty-title {
+  font-size: var(--fs-lg);
+  color: var(--ink-700);
+}
