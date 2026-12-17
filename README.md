@@ -16,7 +16,7 @@ logins. Everything is meant to be read and tweaked by hand.
 
 | Feature | Status |
 |---|---|
-| **App shell**: a slim gold-framed top bar (your home's title, a kitchen timer, the date and time), wax-seal navigation, night-stone background, candle glow, dust motes | ✅ Built |
+| **App shell**: a slim gold-framed top bar (your home's title, wax-seal buttons for Today, Photos and a kitchen timer, the date and time), night-stone background, candle glow, dust motes | ✅ Built |
 | **Today at a glance**: Events, Weather, Countdowns and Groceries cards | ✅ Built |
 | **Weather**: current °F and conditions, today's high/low, 3-day forecast, hand-drawn icons, works offline | ✅ Built |
 | **Countdowns**: the next 3 on Today ("12 days until 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
@@ -193,7 +193,7 @@ plus up to 10 minutes of Cloudflare caching and the app's 15-minute refresh.
 
 ```
 the-portal/
-├── index.html              App shell: gold top bar, one view per route, seal nav, icon sprite
+├── index.html              App shell: gold top bar with the seal buttons, one view per route, icon sprite
 ├── manifest.webmanifest    Full-screen / home-screen settings
 ├── dev-server.py           Local no-cache server that prints the tablet URL
 ├── CLAUDE.md               Project goals, conventions and design system (for AI-assisted work)
@@ -243,7 +243,7 @@ the-portal/
 ├── .dev.vars.example       Template for your local calendar links (copy to .dev.vars)
 └── assets/
     ├── icons/              App icon (SVG source + PNGs for home screens)
-    └── textures/           stone.svg (wall), deckle-mask.svg (torn parchment edge)
+    └── textures/           stone.svg (wall), deckle-mask.svg (torn parchment edge), wax-*.svg (rough seal edge)
 ```
 
 Planned additions are listed in `CLAUDE.md`.
@@ -294,7 +294,7 @@ Planned additions are listed in `CLAUDE.md`.
 - **Groceries:**
   - **Opening it:** tap the Groceries card on Today. Go back with the Today seal.
   - **Adding:** type in the box at the top right and press Enter (or the green
-    seal). The keyboard stays up for the next item, and the clock and nav fold
+    seal). The keyboard stays up for the next item, and the top bar folds
     away while typing so nothing hides behind the keyboard. Enter on an empty
     box closes the keyboard.
   - **Categories:** guessed as you type ("bananas" → Produce, "ice cream" →
@@ -315,8 +315,8 @@ Planned additions are listed in `CLAUDE.md`.
     first few; tap it to open the list.
 - **Top bar and kitchen timer:**
   - **Title:** change `HOME.title` in `js/config.js` (it shows on every screen).
-  - **Timer:** tap **Timer** beside the title, pick a preset or adjust with
-    −1 / +1 / +5 min, and tap **Start**. The bar counts down; tap it to pause,
+  - **Timer:** tap the stopwatch seal in the top bar, pick a preset or adjust with
+    −1 / +1 / +5 min, and tap **Start**. The countdown shows beside the seal; tap it to pause,
     add time or stop (Stop takes two taps). When it reaches zero, a full-screen
     "Time's up" appears with a repeating chime (for `TIMER.alarmSeconds`); tap
     anywhere to stop it. A running timer survives a reload, and the photo

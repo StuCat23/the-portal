@@ -5,7 +5,7 @@ in the spirit of a Skylight calendar. Adults only, no logins, touch-first.
 
 ## Goals
 
-1. **Today at a glance (home screen)**: a gold top bar (home title, kitchen timer, date and time), today's events, current weather and forecast, and countdowns ("12 days until Grandma visits").
+1. **Today at a glance (home screen)**: a gold top bar (home title, navigation seals, kitchen timer, date and time), today's events, current weather and forecast, and countdowns ("12 days until Grandma visits").
 2. **Calendar**: a view-only family calendar read from one or more iCloud public calendar (.ics) feeds.
 3. **Grocery list**: added to, checked off and cleared by touch on the wall screen.
 4. **Photo slideshow**: photos uploaded into the app on the tablet and stored on the tablet.
@@ -54,7 +54,7 @@ in the spirit of a Skylight calendar. Adults only, no logins, touch-first.
 the-portal/
 ├── CLAUDE.md                 ← this file
 ├── README.md                 setup, local dev, deploy and tablet-install steps (for humans)
-├── index.html                app shell: gold top bar (title, timer, date, time) + one view per route + seal nav; inline SVG icon sprite
+├── index.html                app shell: gold top bar (title, seal nav, timer, date, time) + one view per route; inline SVG icon sprite
 ├── styleguide.html           (planned) dev-only page showing every component and token
 ├── manifest.webmanifest      home-screen / fullscreen config
 ├── dev-server.py             local no-cache dev server (prints the tablet URL)
@@ -92,7 +92,7 @@ the-portal/
 │   └── features/             one file per feature; each owns its own DOM and data
 │       ├── ambient.js        spawns dust motes, toggles flicker
 │       ├── clock.js          top bar: title (HOME.title) + date + time
-│       ├── timer.js          kitchen timer button in the top bar; state, ticking, "Time's up" alert + Web Audio chime; isTimerActive()
+│       ├── timer.js          kitchen timer seal in the top bar; state, ticking, "Time's up" alert + Web Audio chime; isTimerActive()
 │       ├── timer-panel.js    its setting panel (presets, ±min, Start / Pause / Stop), built by timer.js
 │       ├── weather.js        Open-Meteo: current temp/conditions, today's high/low, 3-day forecast; cached for offline
 │       ├── countdowns.js     countdown data + Today card (next 3 upcoming; past ones hidden)
@@ -111,7 +111,7 @@ the-portal/
 │       └── calendar.js       Pages Function: GET /api/calendar → JSON with every feed's ICS text
 └── assets/
     ├── icons/                app icon (icon.svg) + PNGs rendered from it (apple-touch-icon, 192, 512)
-    └── textures/             static textures: stone.svg (wall tile), deckle-mask.svg (card edge)
+    └── textures/             static textures: stone.svg (wall tile), deckle-mask.svg (card edge), wax-mask.svg + wax-rim.svg (seal edge)
 ```
 
 ## Coding conventions
@@ -294,7 +294,6 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   /* Sizes */
   --tap-min: 64px;
   --seal-size: 72px;
-  --nav-height: 116px;
 
   /* Radii */
   --radius-sm: 6px;
@@ -308,6 +307,8 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   --shadow-card: 0 10px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
   --shadow-burn: inset 0 0 40px rgb(110 70 25 / 0.35), inset 0 0 8px rgb(80 45 15 / 0.4);
   --shadow-seal: inset 0 -4px 8px rgb(0 0 0 / 0.45), inset 0 3px 6px rgb(255 255 255 / 0.15), 0 4px 10px rgb(0 0 0 / 0.5);
+  --drop-seal: drop-shadow(0 3px 4px rgb(0 0 0 / 0.5));   /* filter: follows the seal's rough edge */
+  --drop-seal-lit: drop-shadow(0 0 1px var(--gold-300)) drop-shadow(0 0 1px var(--gold-400)) drop-shadow(0 0 7px var(--candle-glow));
   --shadow-brass: inset 0 1px 0 var(--gold-200), inset 0 -2px 0 var(--gold-700), 0 3px 8px rgb(0 0 0 / 0.5);
   --glow-candle: 0 0 24px var(--candle-glow);
   --shadow-chip: 0 1px 2px rgb(110 70 25 / 0.18);      /* small chips on parchment */
@@ -348,20 +349,21 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **`.card__more`:** a right-aligned Cinzel "This week ›" line at the bottom of a tappable card.
 - **Calendar colors:** `--cal-burgundy|forest|gold|sapphire|plum|copper`, picked per feed in `config.js`. JS sets `--event-color` on an event, and `.cal-dot` (a small wax drop), chip edges and all-day bars read it. All are dark enough to carry parchment-colored text.
 - **Wax-seal button (`.seal`):**
-  - **Shape:** a circle of `--seal-size` with `--radius-seal`.
-  - **Color:** a `--burgundy-400` → `--burgundy-700` radial gradient with `--shadow-seal`, and a gold SVG icon in the center. Use `--forest-*` for "add" or "done" seals.
-  - **States:** pressed is `scale(0.95)` with a deeper inset shadow. Used for primary round actions (add item, nav icons, start slideshow).
+  - **Shape:** `--seal-size` across, with an uneven poured-wax edge. `::before` paints the wax, cut out by `assets/textures/wax-mask.svg`, with `wax-rim.svg` (translucent lumps and creases) on top. `::after` is the pressed inner ring.
+  - **Color:** a radial gradient of `--wax-light|mid|dark` (burgundy by default; `.seal--forest` for "add" or "done"), with a gold SVG icon in the center.
+  - **Shadow and lit state:** a mask clips box-shadows, so these are static `filter`s that follow the edge: `--drop-seal`, and `--drop-seal-lit` (gold outline and glow) for the active view, a set timer or an armed delete. Never animate them.
+  - **States:** pressed is `scale(0.94)`. Used for primary round actions (nav, timer, add, close, delete photo).
 - **Brass plate button (`.plate`):** a rectangle at least `--tap-min` tall. Fill it with a `--gold-300` → `--gold-600` linear gradient and give it `--shadow-brass`. Label it in Cinzel in `--gold-700`, with a 1px light `text-shadow` so it looks engraved. Used for text actions (Clear checked, Save, Cancel) and setting toggles.
   - `.plate--danger` is burgundy with parchment text, for destructive actions. Use a two-tap confirm: the first tap adds `.is-armed` (a gold ring) and changes the label to "Tap again to delete", and the confirm expires after 3s.
-- **Seal nav (bottom):** a `--nav-height` row under a fading gold rule, holding two centered wax seals (Today, Photos) with Cinzel labels beneath. Each whole column is the tap target. The active seal gets a gold ring and `--glow-candle`, and its label turns gold.
-- **Gold-framed top bar (`.masthead`):** one full-width night-blue plaque (`.gold-frame`) with a double gold rule (border plus inset shadow ring) and filigree corners (`#i-corner`, mirrored per corner), about 84px tall. Left: the home title (`HOME.title`, gilded Cinzel `--fs-xl`) and the kitchen timer button. Right: the italic date, a short gold rule, then the gilded time (`--fs-clock`, tabular numerals, smaller AM/PM). It is visible on every view.
-- **Kitchen timer:** `.timer-button` in the bar (`[data-state]` idle | running | paused | done; running shows the countdown at `--fs-lg`). It opens a compact `.panel` (`.timer-panel`). When it ends, `.timer-alert` (a full-screen `<dialog>`, above the slideshow) shows "Time's up" while a Web Audio chime repeats for `TIMER.alarmSeconds`; any tap stops it. The slideshow won't start while a timer is set.
+- **Seal nav (`.nav`):** icon-only wax seals in the top bar (Today, Photos), 64px each with an `aria-label`. The active view's seal is lit. There is no bottom bar.
+- **Gold-framed top bar (`.masthead`):** one full-width night-blue plaque (`.gold-frame`) with a double gold rule (border plus inset shadow ring) and filigree corners (`#i-corner`, mirrored per corner), about 100px tall. Left: the home title (`HOME.title`, gilded Cinzel `--fs-xl`), then the Today, Photos and timer seals. Right: the italic date, a short gold rule, then the gilded time (`--fs-clock`, tabular numerals, smaller AM/PM). While a timer is set, the date shortens ("Thu, Dec 17") to make room for the countdown. It is visible on every view.
+- **Kitchen timer:** `.timer-button` in the bar, a stopwatch seal (`[data-state]` idle | running | paused | done; when set, the seal is lit and the countdown shows beside it at `--fs-lg`). It opens a compact `.panel` (`.timer-panel`). When it ends, `.timer-alert` (a full-screen `<dialog>`, above the slideshow) shows "Time's up" while a Web Audio chime repeats for `TIMER.alarmSeconds`; any tap stops it. The slideshow won't start while a timer is set.
 - **Inputs (`.field` > `.field__label` + `.field__input`):** a parchment fill with a gold underline (like ink on a ledger line), at least `--tap-min` tall, in `--fs-body` text (24px, which also stops iOS zooming on focus). Focus gets a `--color-focus` ring. Use native `type="date"` for dates. `.form-message` (`.is-error` burgundy, `.is-ok` forest) gives one line of feedback.
 - **Full-screen panel (`<dialog class="panel">` > `.card.panel__sheet`):** an editor opened with `showModal()`. It sits above everything, and Escape closes it. A header holds the icon, a Cinzel title and a close seal (`i-close`). Build it once in JS and reuse it.
 - **Chip (`.chip`):** a parchment pill button, `--tap-min` tall; `.is-selected` gets a gold ring and wash. Used for the grocery category picker and quick-add items.
 - **Count seal (`.count-seal`):** a small burgundy wax drop holding a number, beside a card title (groceries to buy).
 - **Text button (`.text-button`):** an underlined Cinzel action ("Edit") that's still `--tap-min` tall.
-- **Typing mode (`body.is-typing`):** while a list-style field has focus on a touch screen, the masthead and nav fold away so the field and its controls stay above the on-screen keyboard. The viewport meta has `interactive-widget=resizes-content` so Android resizes the page for the keyboard; iOS doesn't, which is why the field sits at the top.
+- **Typing mode (`body.is-typing`):** while a list-style field has focus on a touch screen, the top bar folds away so the field and its controls stay above the on-screen keyboard. The viewport meta has `interactive-widget=resizes-content` so Android resizes the page for the keyboard; iOS doesn't, which is why the field sits at the top.
 - **Small gold frame (`.gold-frame--small`):** the masthead plaque scaled down, for the slideshow's corner clock.
 - **Slideshow (`#slideshow`):** a fixed overlay at `--z-screensaver`, outside `.app`. Two `.slide` layers: `.is-top` fades in over `--slide-fade` while the old one stays visible underneath; `.is-moving` runs the `ken-burns` keyframes (scale + drift only). Photos much taller than the screen get `.is-contained` (whole photo on `--night-950`). A tap fades it out (`--dur-med`) and goes to `#today`; the overlay stays in place during the fade so the tap can't click through.
 - **Toast (planned):** a slim brass plate that slides up from the bottom.
@@ -377,16 +379,16 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Off switches:** `prefers-reduced-motion`, a Settings toggle, the slideshow and night-dim mode all switch every ambient effect off.
 
 ### Layout (1180 × 820 landscape)
-- Three rows: the gold-framed top bar (every view), the active view, and the seal nav (`--nav-height`).
+- Two rows: the gold-framed top bar (every view; it holds the seal nav) and the active view.
 - **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (Weather's own height) and the second gets the rest:
   - **Left:** Events (tall; the whole card opens This Week, and "This week ›" sits at the bottom).
-  - **Middle:** Weather on top, Countdowns below (3 compact rows; the whole card is a button that opens the editor, marked by a "Tap to edit" tag).
+  - **Middle:** Weather on top, Countdowns below (3 compact rows; the whole card is a button that opens the editor).
   - **Right:** Groceries (tall; a count seal by the title, the items to buy, "+ N more"; the whole card opens #groceries).
 - **Other views** fill the middle row with parchment cards.
 - **Photos** (`#photos`): one card. Header: title + "N photos · size", a status line, "Start slideshow" and "+ Add photos" plates. Body: a scrolling grid of 4:3 thumbnails (`minmax(200px, 1fr)`), each with a 64px delete seal in its corner.
 - **Groceries** (`#groceries`) has no seal: tap the Groceries card on Today to open it, and the Today seal (lit via `data-nav="today"`) to go back. It's the list card (`1.55fr`: two newspaper columns of category groups, 64px rows) beside the "Add item" card (`1fr`: field + add seal, 4×2 category chips, quick-add chips).
 - **This Week** (`#calendar`) has no seal: tap the Events card to open it, and use the "‹ Today" plate or the Today seal (lit via `data-nav="today"`) to go back. It's one card: a header (title, range, legend, back plate) over 7 rolling day columns.
-- **Settings** has no way in yet. Open question: a long-press on the clock, or a third seal.
+- **Settings** has no way in yet. Open question: a long-press on the clock, or another seal in the top bar.
 
 ## Data (localStorage keys, to be finalized per feature)
 
