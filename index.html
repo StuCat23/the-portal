@@ -213,8 +213,9 @@
       </article>
     </section>
 
-    <!-- ===== View: Groceries (js/features/groceries.js builds both cards) ===== -->
-    <section class="view" id="view-groceries" data-route="groceries" hidden></section>
+    <!-- ===== View: Groceries (js/features/groceries.js builds both cards) =====
+         Opened from the Today card; no seal of its own, so data-nav keeps Today lit. -->
+    <section class="view" id="view-groceries" data-route="groceries" data-nav="today" hidden></section>
 
     <!-- ===== View: Photos (js/features/photos.js builds the card) ===== -->
     <section class="view" id="view-photos" data-route="photos" hidden></section>
@@ -224,10 +225,6 @@
       <a class="nav__item" href="#today" data-route="today">
         <span class="seal"><svg aria-hidden="true"><use href="#i-candle"/></svg></span>
         <span>Today</span>
-      </a>
-      <a class="nav__item" href="#groceries" data-route="groceries">
-        <span class="seal"><svg aria-hidden="true"><use href="#i-basket"/></svg></span>
-        <span>Groceries</span>
       </a>
       <a class="nav__item" href="#photos" data-route="photos">
         <span class="seal"><svg aria-hidden="true"><use href="#i-frame"/></svg></span>

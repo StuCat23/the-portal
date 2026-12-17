@@ -292,6 +292,7 @@ Planned additions are listed in `CLAUDE.md`.
     parts: repeating events, skipped dates, edited single occurrences, all-day
     and multi-day events, and time zones.
 - **Groceries:**
+  - **Opening it:** tap the Groceries card on Today. Go back with the Today seal.
   - **Adding:** type in the box at the top right and press Enter (or the green
     seal). The keyboard stays up for the next item, and the clock and nav fold
     away while typing so nothing hides behind the keyboard. Enter on an empty

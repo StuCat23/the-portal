@@ -353,7 +353,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **States:** pressed is `scale(0.95)` with a deeper inset shadow. Used for primary round actions (add item, nav icons, start slideshow).
 - **Brass plate button (`.plate`):** a rectangle at least `--tap-min` tall. Fill it with a `--gold-300` → `--gold-600` linear gradient and give it `--shadow-brass`. Label it in Cinzel in `--gold-700`, with a 1px light `text-shadow` so it looks engraved. Used for text actions (Clear checked, Save, Cancel) and setting toggles.
   - `.plate--danger` is burgundy with parchment text, for destructive actions. Use a two-tap confirm: the first tap adds `.is-armed` (a gold ring) and changes the label to "Tap again to delete", and the confirm expires after 3s.
-- **Seal nav (bottom):** a `--nav-height` row under a fading gold rule, holding three centered wax seals (Today, Groceries, Photos) with Cinzel labels beneath. Each whole column is the tap target. The active seal gets a gold ring and `--glow-candle`, and its label turns gold.
+- **Seal nav (bottom):** a `--nav-height` row under a fading gold rule, holding two centered wax seals (Today, Photos) with Cinzel labels beneath. Each whole column is the tap target. The active seal gets a gold ring and `--glow-candle`, and its label turns gold.
 - **Gold-framed top bar (`.masthead`):** one full-width night-blue plaque (`.gold-frame`) with a double gold rule (border plus inset shadow ring) and filigree corners (`#i-corner`, mirrored per corner), about 84px tall. Left: the home title (`HOME.title`, gilded Cinzel `--fs-xl`) and the kitchen timer button. Right: the italic date, a short gold rule, then the gilded time (`--fs-clock`, tabular numerals, smaller AM/PM). It is visible on every view.
 - **Kitchen timer:** `.timer-button` in the bar (`[data-state]` idle | running | paused | done; running shows the countdown at `--fs-lg`). It opens a compact `.panel` (`.timer-panel`). When it ends, `.timer-alert` (a full-screen `<dialog>`, above the slideshow) shows "Time's up" while a Web Audio chime repeats for `TIMER.alarmSeconds`; any tap stops it. The slideshow won't start while a timer is set.
 - **Inputs (`.field` > `.field__label` + `.field__input`):** a parchment fill with a gold underline (like ink on a ledger line), at least `--tap-min` tall, in `--fs-body` text (24px, which also stops iOS zooming on focus). Focus gets a `--color-focus` ring. Use native `type="date"` for dates. `.form-message` (`.is-error` burgundy, `.is-ok` forest) gives one line of feedback.
@@ -384,9 +384,9 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **Right:** Groceries (tall; a count seal by the title, the items to buy, "+ N more"; the whole card opens #groceries).
 - **Other views** fill the middle row with parchment cards.
 - **Photos** (`#photos`): one card. Header: title + "N photos · size", a status line, "Start slideshow" and "+ Add photos" plates. Body: a scrolling grid of 4:3 thumbnails (`minmax(200px, 1fr)`), each with a 64px delete seal in its corner.
-- **Groceries** (`#groceries`): the list card (`1.55fr`: two newspaper columns of category groups, 64px rows) beside the "Add item" card (`1fr`: field + add seal, 4×2 category chips, quick-add chips).
+- **Groceries** (`#groceries`) has no seal: tap the Groceries card on Today to open it, and the Today seal (lit via `data-nav="today"`) to go back. It's the list card (`1.55fr`: two newspaper columns of category groups, 64px rows) beside the "Add item" card (`1fr`: field + add seal, 4×2 category chips, quick-add chips).
 - **This Week** (`#calendar`) has no seal: tap the Events card to open it, and use the "‹ Today" plate or the Today seal (lit via `data-nav="today"`) to go back. It's one card: a header (title, range, legend, back plate) over 7 rolling day columns.
-- **Settings** has no way in yet. Open question: a long-press on the clock, or a fourth seal.
+- **Settings** has no way in yet. Open question: a long-press on the clock, or a third seal.
 
 ## Data (localStorage keys, to be finalized per feature)
 
