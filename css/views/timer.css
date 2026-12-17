@@ -1,0 +1,164 @@
+/* ==========================================================================
+   views/timer.css: the kitchen timer (js/features/timer.js, timer-panel.js)
+   --------------------------------------------------------------------------
+   - .timer-button: in the top bar beside the title; [data-state] is
+     idle | running | paused | done.
+   - .timer-panel: the compact <dialog class="panel"> for setting it.
+   - .timer-alert: the full-screen "Time's up" (above everything).
+   ========================================================================== */
+
+/* ---- Button in the top bar ---- */
+
+.timer-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  color: var(--gold-300);
+  background: var(--night-800);
+  border: var(--border-gold-thin);
+  border-radius: var(--radius-md);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.timer-button:active { transform: scale(0.96); }
+.timer-button__icon { width: 26px; height: 26px; flex: none; }
+
+.timer-button[data-state="running"],
+.timer-button[data-state="paused"] {
+  border: var(--border-gold);
+  box-shadow: var(--glow-candle);
+}
+.timer-button[data-state="running"] .timer-button__label,
+.timer-button[data-state="paused"] .timer-button__label {
+  font-size: var(--fs-lg);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--gold-200);
+}
+.timer-button[data-state="paused"] { opacity: 0.65; }
+.timer-button[data-state="done"] {
+  color: var(--parchment-50);
+  background: var(--burgundy-500);
+  border-color: var(--gold-400);
+}
+
+
+/* ---- The setting panel: a compact sheet in the middle of the screen ---- */
+
+.timer-panel .panel__sheet {
+  flex: none;
+  width: min(820px, 100%);
+  margin: auto;
+}
+
+.timer-panel__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.timer-panel__readout {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-900);
+}
+.timer-panel__readout.is-paused { opacity: 0.55; }
+
+.timer-panel__status {
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--ink-500);
+}
+
+.timer-panel__set {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+.timer-panel__set[hidden],
+.timer-panel__run[hidden] { display: none; }
+
+.timer-panel__presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+}
+.timer-panel__presets .chip { justify-content: center; }
+
+.timer-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.timer-panel__start { min-width: 180px; }
+
+
+/* ---- "Time's up": fills the screen, above the slideshow ---- */
+
+.timer-alert {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(ellipse at 50% 45%, var(--burgundy-700), var(--night-950) 75%);
+  color: var(--moon-100);
+  cursor: pointer;
+}
+.timer-alert[open] {
+  display: grid;
+  place-items: center;
+}
+
+.timer-alert .timer-alert__box {
+  min-width: 560px;
+  padding: var(--space-7) var(--space-8);
+}
+
+.timer-alert__icon {
+  width: 72px;
+  height: 72px;
+  color: var(--gold-400);
+  animation: timer-pulse 1.6s ease-in-out infinite;   /* opacity only */
+}
+.timer-alert__title {
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  background: linear-gradient(180deg, var(--gold-200) 0%, var(--gold-400) 45%, var(--gold-600) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.timer-alert__what { font-size: var(--fs-lg); font-style: italic; }
+.timer-alert__hint {
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-display);
+  color: var(--gold-300);
+}
+
+@keyframes timer-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-alert__icon { animation: none; }
+}

@@ -16,12 +16,13 @@
      - One timer for the next slide, one for the clock. Nothing else.
      - While it runs, the app underneath and the dust motes are hidden
        (visibility: hidden) so the browser stops painting them.
-   It won't start while a full-screen editor (<dialog>) is open, and it
-   waits if there are no photos yet.
+   It won't start while a full-screen editor (<dialog>) is open or the
+   kitchen timer is set, and it waits if there are no photos yet.
 
    Reads/writes: photos through lib/photo-db.js (read only).
    Listens for: "portal:slideshow-start".
-   Depends on: lib/photo-db.js, lib/idle.js, lib/dom.js, lib/dates.js, config.js (PHOTOS).
+   Depends on: lib/photo-db.js, lib/idle.js, lib/dom.js, lib/dates.js, config.js (PHOTOS),
+               features/timer.js (isTimerActive).
    ========================================================================== */
 
 import { PHOTOS } from '../config.js';
@@ -29,6 +30,7 @@ import { listIds, getPhoto } from '../lib/photo-db.js';
 import { onIdle } from '../lib/idle.js';
 import { el, icon } from '../lib/dom.js';
 import { timeParts, formatLongDate } from '../lib/dates.js';
+import { isTimerActive } from './timer.js';
 
 const FADE_OUT_MS = 400;     // tap → back to the app (a little longer than --dur-med)
 
@@ -73,7 +75,8 @@ export function init(rootEl) {
   document.addEventListener('visibilitychange', onVisibility);
 
   idle = onIdle(PHOTOS.idleMinutes * 60_000, () => {
-    if (document.querySelector('dialog[open]')) return false;   // an editor is open: try later
+    // An editor is open, or a kitchen timer is set (keep its countdown in view): try later.
+    if (document.querySelector('dialog[open]') || isTimerActive()) return false;
     start();
   });
 }
