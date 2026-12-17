@@ -103,7 +103,7 @@
 .card--weather {
   --wx-fill: var(--parchment-50);   /* cloud fill in the weather icons */
   font-variant-numeric: lining-nums; /* even-height digits (Cormorant defaults to old-style) */
-  padding-top: var(--space-4);       /* a little tighter than other cards: this one is dense */
+  padding-top: var(--space-5);       /* no heading: this keeps the reading clear of the pinned city tag */
   padding-bottom: var(--space-3);
 }
 
