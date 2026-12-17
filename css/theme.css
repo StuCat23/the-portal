@@ -134,6 +134,7 @@
   --glow-candle: 0 0 24px var(--candle-glow);
   --shadow-chip: 0 1px 2px rgb(110 70 25 / 0.18);      /* small chips on parchment */
   --shadow-bar:  inset 0 -2px 0 rgb(0 0 0 / 0.2);      /* solid colored bars */
+  --shadow-photo: 0 1px 2px rgb(110 70 25 / 0.18), 0 4px 10px rgb(110 70 25 / 0.25);  /* photos mounted on parchment */
 
   /* Motion */
   --dur-press: 100ms;
@@ -326,21 +327,6 @@ body.is-paused .mote { animation-play-state: paused; }
 .view[hidden] { display: none; }
 
 
-/* Placeholder views (Photos) until their phases are built */
-
-.view--placeholder {
-  display: grid;
-  place-items: center;
-}
-.view--placeholder[hidden] { display: none; }
-.view--placeholder .card {
-  width: min(640px, 100%);
-  text-align: center;
-}
-.view--placeholder .card__header { justify-content: center; }
-.view--placeholder .card__title  { flex: none; }
-
-
 /* ---------- 5a. Gold-framed heading (clock) ----------------------------- */
 
 .masthead {
@@ -397,6 +383,18 @@ body.is-paused .mote { animation-play-state: paused; }
 .gold-frame__corner--tr { top: -6px;    right: -6px;  transform: scaleX(-1); }
 .gold-frame__corner--bl { bottom: -6px; left: -6px;   transform: scaleY(-1); }
 .gold-frame__corner--br { bottom: -6px; right: -6px;  transform: scale(-1, -1); }
+
+/* Small corner version (the slideshow clock) */
+.gold-frame--small {
+  min-width: 0;
+  padding: var(--space-2) var(--space-6) var(--space-3);
+}
+.gold-frame--small .gold-frame__corner { width: 30px; height: 30px; }
+.gold-frame--small .clock__time { font-size: var(--fs-2xl); gap: var(--space-2); }
+.gold-frame--small .clock__period { font-size: var(--fs-body); }
+.gold-frame--small .clock__date { font-size: var(--fs-body); gap: var(--space-3); }
+.gold-frame--small .clock__date::before,
+.gold-frame--small .clock__date::after { width: 24px; }
 
 .clock__time {
   display: inline-flex;

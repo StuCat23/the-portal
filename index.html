@@ -34,6 +34,8 @@
   <link rel="stylesheet" href="css/views/countdowns.css">
   <link rel="stylesheet" href="css/views/calendar.css">
   <link rel="stylesheet" href="css/views/groceries.css">
+  <link rel="stylesheet" href="css/views/photos.css">
+  <link rel="stylesheet" href="css/views/slideshow.css">
 
   <script type="module" src="js/app.js"></script>
 </head>
@@ -214,16 +216,8 @@
     <!-- ===== View: Groceries (js/features/groceries.js builds both cards) ===== -->
     <section class="view" id="view-groceries" data-route="groceries" hidden></section>
 
-    <!-- ===== View: Photos (placeholder) ===== -->
-    <section class="view view--placeholder" id="view-photos" data-route="photos" hidden>
-      <article class="card">
-        <header class="card__header">
-          <svg class="card__icon" aria-hidden="true"><use href="#i-frame"/></svg>
-          <h2 class="card__title">Photos</h2>
-        </header>
-        <p>Photo upload and the slideshow are built in Phase 5.</p>
-      </article>
-    </section>
+    <!-- ===== View: Photos (js/features/photos.js builds the card) ===== -->
+    <section class="view" id="view-photos" data-route="photos" hidden></section>
 
     <!-- ===== Bottom nav: wax seals (js/router.js marks the active one) ===== -->
     <nav class="nav" aria-label="Main">
@@ -242,5 +236,8 @@
     </nav>
 
   </div>
+
+  <!-- ===== Idle slideshow (js/features/slideshow.js): above everything ===== -->
+  <div class="slideshow" id="slideshow" hidden></div>
 </body>
 </html>

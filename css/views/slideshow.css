@@ -1,0 +1,75 @@
+/* ==========================================================================
+   views/slideshow.css: the idle photo slideshow (#slideshow)
+   --------------------------------------------------------------------------
+   Built by js/features/slideshow.js. Two stacked .slide layers crossfade;
+   the one on top has .is-top, a visible one has .is-shown, and .is-moving
+   runs the slow zoom ("Ken Burns"). Only opacity and transform animate.
+   JS sets --slide-fade and --slide-move (from config.js → PHOTOS) and,
+   per photo, --kb-from / --kb-to (scale) and --kb-x / --kb-y (drift).
+   ========================================================================== */
+
+.slideshow {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-screensaver);
+  overflow: hidden;
+  background: var(--night-950);
+  opacity: 0;
+  transition: opacity var(--dur-med) var(--ease-out);   /* quick fade out after a tap */
+}
+.slideshow[hidden] { display: none; }
+.slideshow.is-visible {
+  opacity: 1;
+  transition-duration: var(--dur-slide);            /* slower fade in */
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+}
+.slide.is-shown { opacity: 1; }
+.slide.is-top {
+  z-index: 2;
+  transition: opacity var(--slide-fade, 3s) ease-in-out;
+}
+
+.slide__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--kb-from, 1));
+  will-change: transform;
+}
+.slide.is-contained .slide__img { object-fit: contain; }   /* tall photos: show it all */
+
+.slide.is-moving .slide__img {
+  animation: ken-burns var(--slide-move, 18s) linear forwards;
+}
+@keyframes ken-burns {
+  from { transform: scale(var(--kb-from, 1)) translate(0, 0); }
+  to   { transform: scale(var(--kb-to, 1.12)) translate(var(--kb-x, 0), var(--kb-y, 0)); }
+}
+
+/* The corner clock */
+.slideshow__clock {
+  position: absolute;
+  z-index: 3;
+  right: max(var(--space-6), env(safe-area-inset-right));
+  bottom: max(var(--space-6), env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.is-moving .slide__img { animation: none; }
+}
+
+/* While the slideshow covers the screen, stop painting what's underneath.
+   The delay lets the slideshow finish fading in first; removing the class
+   shows everything again at once. */
+body.is-slideshow .app,
+body.is-slideshow .ambient,
+body.is-slideshow .ambient__motes {
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur-slide);
+}

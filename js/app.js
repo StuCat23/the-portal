@@ -28,6 +28,8 @@ const FEATURES = [
   { name: 'calendar-week', root: '#view-calendar', view: 'calendar' },
   { name: 'groceries-card', root: '.card--groceries', view: 'today' },
   { name: 'groceries', root: '#view-groceries', view: 'groceries' },
+  { name: 'photos', root: '#view-photos', view: 'photos' },
+  { name: 'slideshow', root: '#slideshow' },
 ];
 
 async function loadFeature({ name, root, view }) {
@@ -52,6 +54,8 @@ function watchVisibility() {
 
 async function boot() {
   watchVisibility();
+  // Ask the browser not to clear this app's data (photos, lists) when space runs low.
+  navigator.storage?.persist?.().catch(() => {});
   await Promise.all(FEATURES.map(loadFeature));
   startRouter();
 }
