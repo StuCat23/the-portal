@@ -8,7 +8,7 @@ a little drifting candle-lit dust.
 It's a plain HTML, CSS and JavaScript web app: no framework, no build step and no
 logins. Everything is meant to be read and tweaked by hand.
 
-**Status:** Phases 1–4 (app shell, weather and countdowns, calendar, groceries) are complete. Photos are next.
+**Status:** Phases 1–5 (app shell, weather and countdowns, calendar, groceries, photos) are complete. Polish (settings, night dimming, keep-awake, backup) is next.
 
 ---
 
@@ -22,7 +22,7 @@ logins. Everything is meant to be read and tweaked by hand.
 | **Countdowns**: the next 3 on Today ("12 days until 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
 | **Calendar**: one or more iCloud calendars, color-coded. Today's events on the Today screen; tap for a 7-day **This Week** view. Repeating events, all-day events and time zones handled; works offline | ✅ Built |
 | **Grocery list**: grouped by category, tap to check off (an ink line strikes it through), Clear checked with Undo, quick-add chips for frequent items, item count on Today | ✅ Built |
-| **Photo slideshow**: photos uploaded on the tablet, stored on the tablet | ⏳ Phase 5 |
+| **Photo slideshow**: add photos from the tablet's library (shrunk to screen size and stored on the tablet), delete them from a thumbnail grid; after 3 idle minutes a full-screen slideshow with slow crossfades, a gentle zoom and a gold-framed corner clock | ✅ Built |
 | **Polish**: settings, night dimming, keep-awake, offline mode, backup/export | ⏳ Phase 6 |
 
 ## Designed for
@@ -203,7 +203,9 @@ the-portal/
 │       ├── today.css       "Today at a glance" grid and its cards
 │       ├── countdowns.css  The full-screen countdown editor
 │       ├── calendar.css    The This Week view
-│       └── groceries.css   The Groceries screen
+│       ├── groceries.css   The Groceries screen
+│       ├── photos.css      The Photos screen
+│       └── slideshow.css   The idle slideshow
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
 │   ├── config.js           Your settings: location, temperature unit, refresh times
@@ -211,6 +213,9 @@ the-portal/
 │   ├── lib/
 │   │   ├── calendar-data.js  Fetches, caches and serves calendar events (no UI)
 │   │   ├── groceries-data.js The grocery list, categories and quick-add memory (no UI)
+│   │   ├── photo-db.js     Photos stored on the tablet (IndexedDB)
+│   │   ├── photo-resize.js Shrinks photos to screen size when they're added
+│   │   ├── idle.js         Notices when nobody has touched the screen for a while
 │   │   ├── ics.js          Reads .ics files: time zones, repeats, edits, all-day
 │   │   ├── dates.js        Date/time formatting
 │   │   ├── dom.js          el() and icon() helpers for building the page safely
@@ -227,6 +232,8 @@ the-portal/
 │       ├── groceries.js    The Groceries screen (list, check off, Clear checked)
 │       ├── groceries-add.js  Its "Add item" card (categories, quick-add chips)
 │       ├── groceries-card.js The Groceries card on Today
+│       ├── photos.js       The Photos screen (add, thumbnails, delete)
+│       ├── slideshow.js    The idle slideshow
 │       └── ambient.js      Drifting dust motes
 ├── functions/
 │   └── api/calendar.js     Cloudflare Pages Function: GET /api/calendar
@@ -251,7 +258,7 @@ Planned additions are listed in `CLAUDE.md`.
   ```
   Each feature starts in isolation: if one throws, the rest keep working.
 - **Data** stays on the tablet: small data in `localStorage` (keys like
-  `portal:weather-cache:v1`), photos (later) in IndexedDB.
+  `portal:weather-cache:v1`), photos in IndexedDB.
 - **Weather** refreshes every 30 minutes, when the screen wakes and when the
   Wi-Fi comes back. If it can't connect, the card keeps showing the last
   forecast with an **Offline** tag. If nothing has been saved yet, it shows a
@@ -302,6 +309,27 @@ Planned additions are listed in `CLAUDE.md`.
     (and says so); adding something that was checked off un-checks it.
   - **On Today:** the card shows how many items are left to buy and the
     first few; tap it to open the list.
+- **Photos and the slideshow:**
+  - **Adding:** on the Photos screen tap **Add photos** and pick as many as you
+    like from the photo library. Each is shrunk to at most 1920px on its long
+    side (a 4 MB phone photo becomes roughly 300–500 KB) with a small
+    thumbnail, and stored on the tablet. Photos are turned the right way up
+    using the camera's rotation info.
+  - **Deleting:** tap the burgundy × on a photo, then tap it again within
+    3 seconds.
+  - **Slideshow:** starts after 3 minutes without a touch (or tap **Start
+    slideshow**). Photos play in shuffled order, each for 12 seconds with a
+    slow zoom and a 3-second crossfade; tall photos are shown whole. A small
+    gold-framed clock sits in the corner. Any tap returns to Today. It waits
+    if the countdown editor is open.
+  - **Settings:** `PHOTOS` in `js/config.js` holds the idle time, slide and
+    fade lengths, and the resize size and quality.
+  - **Running for days:** only two photos are ever held in memory (the one
+    showing and the one fading in), and each is released after it fades out.
+    While the slideshow covers the screen, the app underneath stops drawing.
+  - **Backups:** photos live only on this tablet. On an iPad, removing the
+    home-screen icon deletes them (and the lists). Keep the originals in
+    your photo library; an export/backup is planned for Phase 6.
 
 ## Customizing the look
 

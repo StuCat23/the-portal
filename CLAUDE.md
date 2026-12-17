@@ -69,21 +69,23 @@ the-portal/
 │       ├── countdowns.css    the full-screen countdown editor
 │       ├── calendar.css      the This Week view
 │       ├── groceries.css     the Groceries screen (list + add card, ink strike, typing mode)
-│       ├── photos.css        (planned)
+│       ├── photos.css        the Photos screen (header plates, thumbnail grid, two-tap delete)
+│       ├── slideshow.css     the idle slideshow overlay (crossfade layers, Ken Burns keyframes, corner clock)
 │       └── settings.css      (planned)
 ├── js/
 │   ├── app.js                entry point: FEATURES list → loads each module (isolated), starts the router
-│   ├── config.js             hand-edited home settings: LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead)
+│   ├── config.js             hand-edited home settings: LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize)
 │   ├── router.js             hash routing (#today, #calendar, #groceries, #photos; later #settings). A view's data-nav picks which seal lights up
 │   ├── lib/                  shared helpers with no UI of their own
 │   │   ├── dom.js            el() element builder, icon() sprite helper
 │   │   ├── store.js          localStorage wrapper: namespaced, versioned JSON
-│   │   ├── photo-db.js       IndexedDB wrapper for photo Blobs
+│   │   ├── photo-db.js       IndexedDB wrapper: listIds(), listThumbs(), getPhoto(), addPhoto(), deletePhoto(); fires portal:photos-updated
+│   │   ├── photo-resize.js   File → screen-sized JPEG + thumbnail via <img> (EXIF rotation) and canvas, one at a time
 │   │   ├── ics.js            wraps vendor/ical.js: VTIMEZONEs, RRULE/EXDATE/RECURRENCE-ID expansion, all-day → plain events in a date range
 │   │   ├── groceries-data.js the grocery list + frequently-added memory; CATEGORIES, guessCategory(); fires portal:groceries-updated
 │   │   ├── calendar-data.js  fetches /api/calendar, caches, refreshes; getEventsForDay(), getCalendars(), getStatus(); fires portal:calendar-updated
 │   │   ├── dates.js          Intl-based formatting (time, long date, weekday) + local YYYY-MM-DD helpers
-│   │   ├── idle.js           idle detection (for screensaver / night dim)
+│   │   ├── idle.js           onIdle(ms, cb): fires after ms with no touch/key; cb returning false means "ask again later"
 │   │   └── schedule.js       minute-aligned timers, refresh intervals, nightly reload
 │   ├── vendor/               third-party code, unmodified: ical.js (+ ical.js.LICENSE)
 │   └── features/             one file per feature; each owns its own DOM and data
@@ -98,7 +100,8 @@ the-portal/
 │       ├── groceries.js      Groceries screen: list grouped by category, tap to check off, Clear checked (+ Undo)
 │       ├── groceries-add.js  its "Add item" card: field, category picker, quick-add chips (built by groceries.js)
 │       ├── groceries-card.js Today card: count seal + the items to buy (tap → #groceries)
-│       ├── photos.js         upload, resize, manage, slideshow
+│       ├── photos.js         Photos screen: Add photos (multi-select), thumbnail grid, two-tap delete, Start slideshow
+│       ├── slideshow.js      idle slideshow: two reused <img> layers, crossfade + Ken Burns, corner clock; tap → #today
 │       └── settings.js       location, units, feeds, slideshow, night mode, backup
 ├── functions/
 │   └── api/
@@ -158,7 +161,7 @@ the-portal/
   - The clock ticks once per minute, aligned to the minute boundary.
   - Calendar feeds refresh every 15 minutes.
   - Weather refreshes every 30 minutes.
-- Revoke object URLs, and decode at most two slideshow images at a time.
+- Revoke object URLs, and decode at most two slideshow images at a time. The Photos grid frees every thumbnail URL when it's hidden. The slideshow hides `.app` and the ambient layers (`visibility: hidden`) while it covers the screen.
 - Reload the page once a night (about 3:00) to clear any slow memory growth.
 
 ### Accessibility and touch
@@ -306,6 +309,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   --glow-candle: 0 0 24px var(--candle-glow);
   --shadow-chip: 0 1px 2px rgb(110 70 25 / 0.18);      /* small chips on parchment */
   --shadow-bar:  inset 0 -2px 0 rgb(0 0 0 / 0.2);      /* solid colored bars */
+  --shadow-photo: 0 1px 2px rgb(110 70 25 / 0.18), 0 4px 10px rgb(110 70 25 / 0.25);  /* photos mounted on parchment */
 
   /* Motion */
   --dur-press: 100ms;
@@ -354,6 +358,8 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Count seal (`.count-seal`):** a small burgundy wax drop holding a number, beside a card title (groceries to buy).
 - **Text button (`.text-button`):** an underlined Cinzel action ("Edit") that's still `--tap-min` tall.
 - **Typing mode (`body.is-typing`):** while a list-style field has focus on a touch screen, the masthead and nav fold away so the field and its controls stay above the on-screen keyboard. The viewport meta has `interactive-widget=resizes-content` so Android resizes the page for the keyboard; iOS doesn't, which is why the field sits at the top.
+- **Small gold frame (`.gold-frame--small`):** the masthead plaque scaled down, for the slideshow's corner clock.
+- **Slideshow (`#slideshow`):** a fixed overlay at `--z-screensaver`, outside `.app`. Two `.slide` layers: `.is-top` fades in over `--slide-fade` while the old one stays visible underneath; `.is-moving` runs the `ken-burns` keyframes (scale + drift only). Photos much taller than the screen get `.is-contained` (whole photo on `--night-950`). A tap fades it out (`--dur-med`) and goes to `#today`; the overlay stays in place during the fade so the tap can't click through.
 - **Toast (planned):** a slim brass plate that slides up from the bottom.
 - **Gold flourishes:** use thin rules, the `#i-corner` filigree (masthead, and featured cards if wanted), and `--gold-400` headings on the dark background.
 
@@ -373,6 +379,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **Middle:** Weather on top, Countdowns below (3 compact rows; the whole card is a button that opens the editor, marked by a "Tap to edit" tag).
   - **Right:** Groceries (tall; a count seal by the title, the items to buy, "+ N more"; the whole card opens #groceries).
 - **Other views** fill the middle row with parchment cards.
+- **Photos** (`#photos`): one card. Header: title + "N photos · size", a status line, "Start slideshow" and "+ Add photos" plates. Body: a scrolling grid of 4:3 thumbnails (`minmax(200px, 1fr)`), each with a 64px delete seal in its corner.
 - **Groceries** (`#groceries`): the list card (`1.55fr`: two newspaper columns of category groups, 64px rows) beside the "Add item" card (`1fr`: field + add seal, 4×2 category chips, quick-add chips).
 - **This Week** (`#calendar`) has no seal: tap the Events card to open it, and use the "‹ Today" plate or the Today seal (lit via `data-nav="today"`) to go back. It's one card: a header (title, range, legend, back plate) over 7 rolling day columns.
 - **Settings** has no way in yet. Open question: a long-press on the clock, or a fourth seal.
@@ -388,4 +395,4 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 | `portal:calendar-cache:v1` | `{ fetchedAt, calendars: [{ index, sourceName }], events: [{ key, calendar, title, location, allDay, start: ms, end: ms }] }`. Parsed events from yesterday to `daysAhead` (14) days out, not raw ICS (which can be megabytes). |
 | `portal:weather-cache:v1` | `{ fetchedAt, latitude, longitude, data: <Open-Meteo response> }`. It's only used if it matches `config.js` and covers today. |
 
-IndexedDB database `portal-photos`, store `photos`: `{ id, blob, width, height, addedAt }`.
+IndexedDB database `portal-photos` (v1), store `photos` (keyPath `id`): `{ id, blob, thumb, width, height, addedAt: ms }`. `blob` is a JPEG with longest edge ≤ `PHOTOS.maxEdge` (1920); `thumb` is a 480px JPEG for the grid. Ids start with the time added (base 36), so they sort in upload order. `app.js` calls `navigator.storage.persist()` at startup.
