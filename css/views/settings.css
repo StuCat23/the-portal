@@ -1,0 +1,131 @@
+/* ==========================================================================
+   views/settings.css: the Settings screen
+   --------------------------------------------------------------------------
+   Built by js/features/settings-panel.js inside a .panel (theme.css), with
+   the sections from settings-forms.js and settings-backup.js.
+   Left: section tabs. Right: the chosen section, with Save at the bottom.
+   ========================================================================== */
+
+.settings {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-6);
+  height: 100%;
+}
+
+.settings-panel .panel__sheet { display: flex; flex-direction: column; }
+.settings-panel .panel__title:focus { outline: none; }   /* focused on opening, not a control */
+
+
+/* ---- Left: section tabs ---- */
+
+.settings__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-right: var(--space-5);
+  border-right: 1px dashed var(--parchment-400);
+}
+
+.settings__tab {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--ink-700);
+  border-radius: var(--radius-sm);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.settings__tab:active { transform: scale(0.97); }
+.settings__tab.is-active {
+  color: var(--ink-900);
+  background: var(--gold-wash);
+  box-shadow: inset 4px 0 0 var(--gold-500);
+}
+
+
+/* ---- Right: the chosen section ---- */
+
+.settings__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;                  /* long sections scroll by touch */
+  overscroll-behavior: contain;
+}
+
+.settings__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-bottom: var(--space-5);
+}
+.settings__section[hidden] { display: none; }
+
+.setting { display: flex; flex-direction: column; gap: var(--space-2); }
+.setting__label {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--ink-700);
+}
+.setting__note {
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--ink-500);
+}
+
+.choice { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Calendar colors: a wax drop of each color in a round chip */
+.color-chip { width: var(--tap-min); padding: 0; justify-content: center; }
+.color-chip::before {
+  content: "";
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-seal);
+  background: var(--event-color);
+}
+
+/* Two fields side by side (latitude/longitude, night hours) */
+.settings__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+
+/* Town search: the field and its Search plate on one line */
+.settings__search { display: flex; align-items: flex-end; gap: var(--space-3); }
+.settings__search .field { flex: 1; }
+.settings__places:empty { display: none; }
+
+.settings__calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px dashed var(--parchment-400);
+}
+
+/* Backup */
+.settings__group { display: flex; flex-direction: column; gap: var(--space-3); }
+.settings__heading { font-size: var(--fs-lg); color: var(--ink-700); }
+.settings__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.settings__actions:empty { display: none; }
+.settings__summary { font-size: var(--fs-body); color: var(--ink-900); }
+
+/* Save, Reset and the message between them, kept at the bottom */
+.settings__footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--parchment-400);
+  background: var(--parchment-100);
+}
+.settings__footer[hidden] { display: none; }
+.settings__footer .form-message { flex: 1; }
+.settings__footer .text-button.is-armed { color: var(--burgundy-500); }

@@ -144,6 +144,7 @@
   --dur-med: 320ms;
   --dur-slide: 1200ms;
   --dur-dim: 3s;           /* night veil fading in or out */
+  --dur-hold: 800ms;       /* holding the title to open Settings (HOLD_MS in settings.js) */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Layers */
@@ -349,6 +350,8 @@ body.is-paused .mote { animation-play-state: paused; }
 
 .masthead__title {                 /* gilded, like the clock digits */
   flex: none;
+  transform-origin: left center;
+  transition: transform var(--dur-fast) var(--ease-out);
   max-width: 40%;
   overflow: hidden;
   white-space: nowrap;
@@ -361,6 +364,11 @@ body.is-paused .mote { animation-play-state: paused; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.masthead__title.is-holding {      /* held: shrinks slowly until Settings opens */
+  transform: scale(0.94);
+  transition: transform var(--dur-hold) linear;
 }
 
 .masthead__timer { flex: none; margin-left: calc(var(--space-4) - var(--space-5)); }   /* same spacing as between the nav seals */

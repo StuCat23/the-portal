@@ -97,3 +97,14 @@ export async function deletePhoto(id) {
   await run('readwrite', (store) => store.delete(id));
   notify();
 }
+
+/** Delete every photo (used when restoring a backup). */
+export async function clearPhotos() {
+  await run('readwrite', (store) => store.clear());
+  notify();
+}
+
+/** Put back a photo record from a backup, keeping its id and date. Doesn't notify: call after the last one. */
+export async function putPhoto({ id, blob, thumb, width, height, addedAt }) {
+  await run('readwrite', (store) => store.put({ id, blob, thumb, width, height, addedAt }));
+}

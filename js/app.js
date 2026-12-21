@@ -22,6 +22,7 @@ import { registerView, startRouter } from './router.js';
 const FEATURES = [
   { name: 'ambient', root: '.ambient__motes' },
   { name: 'clock',   root: '#clock' },
+  { name: 'settings', root: '.masthead__title' },   // hold the title to open Settings
   { name: 'timer',   root: '#timer' },
   { name: 'weather', root: '.card--weather', view: 'today' },
   { name: 'countdowns', root: '.card--countdowns', view: 'today' },
