@@ -1,7 +1,9 @@
 {
+  "id": "./",
   "name": "The Portal",
   "short_name": "Portal",
   "description": "Family kitchen dashboard",
+  "lang": "en",
   "start_url": "./#today",
   "scope": "./",
   "display": "fullscreen",

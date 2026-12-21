@@ -9,7 +9,8 @@
      2. Base (reset, page, typography)
      3. Background & ambient layers (stone, candle glow, dust motes)
      4. App frame (header / views / nav)
-     5. Components: gold-framed heading, parchment card, wax seal, nav
+     5. Components: gold-framed heading, parchment card, wax seal, nav …
+        5i. Night mode (darker palette + night veil)
 
    Performance rule for an always-on screen: only animate transform and
    opacity. Nothing here animates shadows, filters or masks.
@@ -142,15 +143,16 @@
   --dur-fast: 180ms;
   --dur-med: 320ms;
   --dur-slide: 1200ms;
+  --dur-dim: 3s;           /* night veil fading in or out */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Layers */
   --z-ambient: 0;
   --z-content: 10;
   --z-motes: 15;      /* dust drifts over the cards, but never blocks taps */
-  --z-nav: 20;
   --z-dialog: 50;
   --z-screensaver: 90;
+  --z-night-veil: 95;  /* above the slideshow, below the timer alert (top layer) */
   --z-toast: 100;
 }
 
@@ -896,3 +898,62 @@ button.seal:active { transform: scale(0.94); }
 
 body.is-typing .masthead { display: none; }
 body.is-typing .app { grid-template-rows: minmax(0, 1fr); }
+
+
+/* ---------- 5i. Night mode ----------------------------------------------- */
+/* features/night.js sets html.is-night between NIGHT.from and NIGHT.to
+   (config.js). On a class on <html> (not <body>) so the aliases in
+   section 1, such as --color-surface, pick up the night colors too.
+   1. A darker palette: the same tokens, redefined. Parchment becomes dim,
+      candle-lit vellum, gold and moonlight soften. Ink darkens to keep
+      text contrast at 4.5:1 or more.
+   2. The night veil: a dark layer over everything (even the slideshow) at
+      opacity --night-dim (NIGHT.dim, set by night.js). Taps pass through;
+      a tap lifts it for NIGHT.wakeMinutes (html.is-night-awake).
+   3. No dust or candle flicker. */
+
+:root.is-night {
+  --night-900: #060914;
+  --night-800: #0c1226;
+  --night-700: #131b36;
+  --night-600: #1e2744;
+
+  --parchment-50:  #c2b391;
+  --parchment-100: #b6a684;
+  --parchment-200: #a89776;
+  --parchment-300: #968466;
+  --parchment-400: #7a6a4c;
+
+  --ink-900: #1c120a;
+  --ink-700: #2e2012;
+  --ink-500: #3f2e1c;
+
+  --moon-100: #d2c6a8;
+  --moon-300: #a0957b;
+
+  --gold-200: #dcc690;
+  --gold-300: #d1b877;
+  --gold-400: #b8974f;
+
+  --candle-glow: rgb(255 190 110 / 0.18);
+  --candle-haze: rgb(255 170 80 / 0.05);
+}
+
+.night-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-night-veil);
+  pointer-events: none;
+  background: var(--night-950);
+  opacity: 0;
+  visibility: hidden;          /* by day: not painted at all */
+  transition: opacity var(--dur-dim) var(--ease-out), visibility 0s linear var(--dur-dim);
+}
+.is-night:not(.is-night-awake) .night-veil {
+  opacity: var(--night-dim, 0.45);
+  visibility: visible;
+  transition: opacity var(--dur-dim) var(--ease-out);
+}
+
+.is-night .ambient__glow { animation: none; }
+.is-night .ambient__motes { display: none; }

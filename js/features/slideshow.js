@@ -22,15 +22,16 @@
    Reads/writes: photos through lib/photo-db.js (read only).
    Listens for: "portal:slideshow-start".
    Depends on: lib/photo-db.js, lib/idle.js, lib/dom.js, lib/dates.js, config.js (PHOTOS),
-               features/timer.js (isTimerActive).
+               features/timer.js (isTimerActive), features/night.js (isNight).
    ========================================================================== */
 
-import { PHOTOS } from '../config.js';
+import { PHOTOS, NIGHT } from '../config.js';
 import { listIds, getPhoto } from '../lib/photo-db.js';
 import { onIdle } from '../lib/idle.js';
 import { el, icon } from '../lib/dom.js';
 import { timeParts, formatLongDate } from '../lib/dates.js';
 import { isTimerActive } from './timer.js';
+import { isNight } from './night.js';
 
 const FADE_OUT_MS = 400;     // tap → back to the app (a little longer than --dur-med)
 
@@ -77,7 +78,12 @@ export function init(rootEl) {
   idle = onIdle(PHOTOS.idleMinutes * 60_000, () => {
     // An editor is open, or a kitchen timer is set (keep its countdown in view): try later.
     if (document.querySelector('dialog[open]') || isTimerActive()) return false;
+    if (isNight() && !NIGHT.slideshow) return false;     // no bright photos at night
     start();
+  });
+  // Night begins mid-slideshow: back to the (dimmed) Today screen.
+  document.addEventListener('portal:night-changed', (e) => {
+    if (e.detail.night && !NIGHT.slideshow) stop();
   });
 }
 

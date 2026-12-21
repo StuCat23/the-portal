@@ -15,7 +15,8 @@
   <title>The Portal</title>
 
   <!-- Home-screen / full-screen web app -->
-  <link rel="manifest" href="manifest.webmanifest">
+  <!-- use-credentials: behind Cloudflare Access the manifest needs the sign-in cookie too -->
+  <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Portal">
@@ -238,5 +239,8 @@
 
   <!-- ===== Idle slideshow (js/features/slideshow.js): above everything ===== -->
   <div class="slideshow" id="slideshow" hidden></div>
+
+  <!-- ===== Night veil (js/features/night.js): dims everything at night; taps pass through ===== -->
+  <div class="night-veil" aria-hidden="true"></div>
 </body>
 </html>

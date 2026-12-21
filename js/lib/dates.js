@@ -98,3 +98,18 @@ export function formatDateRange(start, end) {
   if (typeof monthDayFormat.formatRange === 'function') return monthDayFormat.formatRange(start, end);
   return `${monthDayFormat.format(start)} – ${monthDayFormat.format(end)}`;
 }
+
+/** "22:30" → minutes after midnight (1350). */
+export function parseClockTime(hhmm) {
+  const [h, m = 0] = String(hhmm).split(':').map(Number);
+  return h * 60 + m;
+}
+
+/** Milliseconds from `now` until the clock next reads `hhmm` (always in the future). */
+export function msUntilClockTime(hhmm, now = new Date()) {
+  const mins = parseClockTime(hhmm);
+  const next = new Date(now);
+  next.setHours(Math.floor(mins / 60), mins % 60, 0, 0);
+  if (next <= now) next.setDate(next.getDate() + 1);
+  return next - now;
+}

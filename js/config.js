@@ -69,3 +69,33 @@ export const TIMER = {
   presets: [1, 3, 5, 10, 15, 20, 30, 45, 60],
   alarmSeconds: 60,
 };
+
+
+/* Night mode: between these hours the screen dims and the colors darken.
+   from / to:    24-hour "HH:MM", local time. The window may cross midnight.
+   dim:          how much darker: 0 = not at all, 0.8 = very dark.
+   wakeMinutes:  a tap brightens the screen for this long, then it dims again.
+   slideshow:    false = no idle photo slideshow at night.
+   backlight:    only inside Fully Kiosk Browser (Android) with its
+                 "JavaScript Interface" on: the screen's real brightness,
+                 0–255, at night and by day (-1 = the tablet's own setting).
+                 Ignored everywhere else. */
+export const NIGHT = {
+  from: '22:00',
+  to: '06:00',
+  dim: 0.45,
+  wakeMinutes: 1,
+  slideshow: false,
+  backlight: { night: 20, day: -1 },
+};
+
+
+/* Staying healthy on a screen that never turns off.
+   reloadAt: reload the app once a day at this time ("HH:MM") to clear any
+     slow memory build-up. It waits while a timer is set or an editor is
+     open, and skips the day if the site can't be reached (no Wi-Fi, or the
+     Cloudflare Access sign-in has expired), so the screen is never left on
+     an error or login page overnight. */
+export const UPKEEP = {
+  reloadAt: '03:00',
+};

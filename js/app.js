@@ -31,6 +31,8 @@ const FEATURES = [
   { name: 'groceries', root: '#view-groceries', view: 'groceries' },
   { name: 'photos', root: '#view-photos', view: 'photos' },
   { name: 'slideshow', root: '#slideshow' },
+  { name: 'night',   root: '.night-veil' },
+  { name: 'upkeep',  root: 'body' },        // offline support, keep-awake, nightly reload
 ];
 
 async function loadFeature({ name, root, view }) {

@@ -1,0 +1,13 @@
+# _headers: response headers for Cloudflare Pages (static files only;
+# Pages Functions such as /api/calendar set their own). dev-server.py ignores it.
+
+# Browsers must always check these for a new version, so updates reach the tablet.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
