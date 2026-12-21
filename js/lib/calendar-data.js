@@ -34,7 +34,8 @@ const RETRY_MS = CALENDAR.retryMinutes * 60_000;
 const FETCH_TIMEOUT_MS = 20_000;
 const COLORS = ['burgundy', 'forest', 'sapphire', 'plum', 'copper', 'gold'];
 
-// state: loading | ok | partial | offline | not-configured | no-function
+// state: loading | ok | partial | offline | signed-out | not-configured | no-function
+// signed-out: Cloudflare Access answered instead of the function (its sign-in expired).
 let data = { state: 'loading', fetchedAt: null, failed: 0, calendars: [], events: [] };
 let started = false;
 let refreshTimer = null;
@@ -113,6 +114,8 @@ function refresh() {
     try {
       const res = await fetchWithTimeout('/api/calendar');
       if (res.status === 404) return fail('no-function');        // e.g. served by dev-server.py
+      // Our function never redirects or refuses: that's Cloudflare Access wanting a new sign-in.
+      if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) return fail('signed-out');
       const json = await res.json().catch(() => null);
       if (json?.error === 'not-configured') return fail('not-configured');
       if (!res.ok || !Array.isArray(json?.calendars)) throw new Error(`HTTP ${res.status}`);
@@ -131,7 +134,7 @@ async function fetchWithTimeout(url) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    return await fetch(url, { signal: controller.signal, cache: 'no-store' });
+    return await fetch(url, { signal: controller.signal, cache: 'no-store', redirect: 'manual' });
   } finally {
     clearTimeout(timeout);
   }

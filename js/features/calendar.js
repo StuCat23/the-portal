@@ -6,7 +6,8 @@
    the location. Finished events fade out. If there are too many to fit
    the screen, the last line becomes "+ N more today".
 
-   Tapping the card opens the This Week view (#calendar, calendar-week.js).
+   Tapping the card opens the This Week view (#calendar, calendar-week.js),
+   or, when the Cloudflare Access sign-in has expired, reloads to sign in.
    The data comes from lib/calendar-data.js, which this card starts.
 
    Reads/writes: nothing directly (see lib/calendar-data.js).
@@ -32,7 +33,12 @@ export function init(cardEl) {
   card.append(tag);
 
   // The whole card opens the This Week view.
-  const openWeek = () => { location.hash = '#calendar'; };
+  // While the Cloudflare Access sign-in has expired, a tap reloads the app
+  // instead, which brings up the sign-in page.
+  const openWeek = () => {
+    if (getStatus().state === 'signed-out') location.reload();
+    else location.hash = '#calendar';
+  };
   card.addEventListener('click', openWeek);
   card.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWeek(); }
@@ -128,6 +134,7 @@ function setupMessage(state) {
     'not-configured': ['No calendar connected yet.',
       'Add your iCloud calendar link as ICS_URLS (README → Calendar setup).'],
     'offline': ['The calendar can\'t be reached right now.', 'Trying again shortly.'],
+    'signed-out': ['Sign-in expired.', 'Tap here to sign in again.'],
   };
   const [line, note] = messages[state] ?? messages.offline;
   return el('div', { class: 'events-empty' },
@@ -144,6 +151,7 @@ function renderTag({ state, fetchedAt, failed }) {
   if (state === 'ok') text = `Updated ${time}`;
   if (state === 'partial') { text = `${failed} calendar${failed > 1 ? 's' : ''} offline · ${time}`; warn = true; }
   if (state === 'offline' && fetchedAt) { text = `Offline · ${time}`; warn = true; }
+  if (state === 'signed-out' && fetchedAt) { text = 'Sign-in expired · tap to sign in'; warn = true; }
   tag.textContent = text;
   tag.classList.toggle('tag--quiet', !warn);
   tag.hidden = !text;
