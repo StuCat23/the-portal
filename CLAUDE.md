@@ -46,7 +46,7 @@ in the spirit of a Skylight calendar. Adults only, no logins, touch-first.
   - Use `touch-action: manipulation`.
   - Disable text selection and the iOS long-press callout everywhere except inputs.
 - **Keep the screen awake** with the Screen Wake Lock API where it's supported, and re-request the lock on `visibilitychange`. Document the device-level fallback: iPad Auto-Lock set to "Never" or Guided Access; on Android, a kiosk browser or "stay awake" setting.
-- Home-screen web app data on iOS is separate from Safari's, and **removing the icon deletes the data**. Settings will offer an export/import backup.
+- Home-screen web app data on iOS is separate from Safari's, and **removing the icon deletes the data**. Settings → Backup exports and imports everything (photos included) as one JSON file.
 
 ## Folder structure
 
@@ -76,14 +76,16 @@ the-portal/
 │       ├── photos.css        the Photos screen (header plates, thumbnail grid, two-tap delete)
 │       ├── slideshow.css     the idle slideshow overlay (crossfade layers, Ken Burns keyframes, corner clock)
 │       ├── timer.css         the kitchen timer: top-bar button, setting panel, "Time's up" alert
-│       └── settings.css      (planned)
+│       └── settings.css      the Settings screen (tabs, sections, sticky Save footer)
 ├── js/
 │   ├── app.js                entry point: FEATURES list → loads each module (isolated), starts the router
-│   ├── config.js             hand-edited home settings: LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize), HOME (title), TIMER (presets, alarmSeconds), NIGHT (hours, dim, wake minutes, slideshow, Fully backlight), UPKEEP (reloadAt)
-│   ├── router.js             hash routing (#today, #calendar, #groceries, #photos; later #settings). A view's data-nav picks which seal lights up
+│   ├── config.js             hand-edited DEFAULTS (the Settings screen overrides some; features never import it directly): LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize), HOME (title), TIMER (presets, alarmSeconds), NIGHT (enabled, hours, dim, wake minutes, slideshow, Fully backlight), AMBIENT (enabled), UPKEEP (reloadAt)
+│   ├── router.js             hash routing (#today, #calendar, #groceries, #photos; Settings is a dialog, not a route). A view's data-nav picks which seal lights up
 │   ├── lib/                  shared helpers with no UI of their own
 │   │   ├── dom.js            el() element builder, icon() sprite helper
-│   │   ├── store.js          localStorage wrapper: namespaced, versioned JSON
+│   │   ├── store.js          localStorage wrapper: namespaced, versioned JSON; remove(), listKeys()
+│   │   ├── settings.js       config.js merged with portal:settings:v1 (only EDITABLE keys, same types); exports HOME, LOCATION… for features; saveSettings() stores only differences
+│   │   ├── backup.js         createBackup() / readBackup() / restoreBackup(): every portal:* key (not *-cache:*) + photos as data URLs
 │   │   ├── photo-db.js       IndexedDB wrapper: listIds(), listThumbs(), getPhoto(), addPhoto(), deletePhoto(); fires portal:photos-updated
 │   │   ├── photo-resize.js   File → screen-sized JPEG + thumbnail via <img> (EXIF rotation) and canvas, one at a time
 │   │   ├── ics.js            wraps vendor/ical.js: VTIMEZONEs, RRULE/EXDATE/RECURRENCE-ID expansion, all-day → plain events in a date range
@@ -110,7 +112,10 @@ the-portal/
 │       ├── slideshow.js      idle slideshow: two reused <img> layers, crossfade + Ken Burns, corner clock; tap → #today; not at night
 │       ├── night.js          night mode: html.is-night between NIGHT.from/to, tap to brighten, Fully backlight; isNight(), portal:night-changed
 │       ├── upkeep.js         registers sw.js, Screen Wake Lock, nightly reload (waits while busy; only if the site answers)
-│       └── settings.js       (planned) location, units, feeds, slideshow, night mode, backup
+│       ├── settings.js       hold the title (800ms) → loads settings-panel.js on demand
+│       ├── settings-panel.js the Settings dialog: section tabs, Save & restart, Reset to defaults (two taps)
+│       ├── settings-forms.js its sections (General, Weather + Open-Meteo place search, Calendars, Photos, Night) + choiceGroup()
+│       └── settings-backup.js its Backup section: save (share sheet on touch, else download), restore (two taps), storage use
 ├── functions/
 │   └── api/
 │       └── calendar.js       Pages Function: GET /api/calendar → JSON with every feed's ICS text
@@ -144,7 +149,8 @@ the-portal/
 - Build DOM with `el()` and `textContent`. **Never put user-entered text in `innerHTML`.**
 - Use `async`/`await` with `try`/`catch` around every network call. **A failing feature must never break the others.** Show a friendly parchment notice and fall back to the last cached data.
 - Use local time everywhere, and do all formatting through `Intl.DateTimeFormat` in `dates.js`.
-- Values specific to this home (location, units, refresh times) live in `js/config.js` until the Settings screen exists. Don't hard-code them in features.
+- Values specific to this home live in `js/config.js` as defaults. Features import them from `lib/settings.js`, never from `config.js`, so Settings-screen changes apply. A new user-facing setting needs its key in `EDITABLE` (lib/settings.js) and a control in settings-forms.js. Don't hard-code such values in features.
+- Settings changes apply by restarting the app (`location.reload()` after saving), so features read settings once at startup.
 
 ### Storage
 - localStorage keys are namespaced and versioned as `portal:<feature>:v<N>`, for example `portal:groceries:v1`.
@@ -163,7 +169,7 @@ the-portal/
   - No `backdrop-filter`.
   - No animated `box-shadow`, `filter` or SVG filters.
   - No `requestAnimationFrame` loops for decoration.
-- Ambient effects are pure CSS keyframes on about a dozen small elements. They are disabled by `prefers-reduced-motion`, by a Settings toggle, and during the slideshow.
+- Ambient effects are pure CSS keyframes on about a dozen small elements. They are disabled by `prefers-reduced-motion`, by the Settings toggle (`AMBIENT.enabled`), at night and during the slideshow.
 - Pause timers and animations in hidden views and when `document.hidden` is true.
 - **Timers:**
   - The clock ticks once per minute, aligned to the minute boundary.
@@ -328,6 +334,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   --dur-med: 320ms;
   --dur-slide: 1200ms;
   --dur-dim: 3s;           /* night veil fading in or out */
+  --dur-hold: 800ms;       /* holding the title to open Settings (HOLD_MS in settings.js) */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Layers */
@@ -385,7 +392,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - Opacity stays at 0.15–0.5.
   - `ambient.js` creates them once.
 - **Candle flicker:** one or two fixed glow layers animate `opacity` only. Use an irregular keyframe pattern of about 5–7s with small amplitude (0.85 ↔ 1.0), so it reads as warmth rather than strobing.
-- **Off switches:** `prefers-reduced-motion`, a Settings toggle (planned, `body.is-ambient-off`), the slideshow and night mode (`html.is-night`) all switch every ambient effect off.
+- **Off switches:** `prefers-reduced-motion`, the Settings toggle (`AMBIENT.enabled` → `body.is-ambient-off`), the slideshow and night mode (`html.is-night`) all switch every ambient effect off.
 
 ### Layout (1180 × 820 landscape)
 - Two rows: the gold-framed top bar (every view; it holds the seal nav) and the active view.
@@ -397,13 +404,14 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Photos** (`#photos`): one card. Header: title + "N photos · size", a status line, "Start slideshow" and "+ Add photos" plates. Body: a scrolling grid of 4:3 thumbnails (`minmax(200px, 1fr)`), each with a 64px delete seal in its corner.
 - **Groceries** (`#groceries`) has no seal: tap the Groceries card on Today to open it, and the Today seal (lit via `data-nav="today"`) to go back. It's the list card (`1.55fr`: two newspaper columns of category groups, 64px rows) beside the "Add item" card (`1fr`: field + add seal, 4×2 category chips, quick-add chips).
 - **This Week** (`#calendar`) has no seal: tap the Events card to open it, and use the "‹ Today" plate or the Today seal (lit via `data-nav="today"`) to go back. It's one card: a header (title, range, legend, back plate) over 7 rolling day columns.
-- **Settings** has no way in yet. Open question: a long-press on the clock, or another seal in the top bar.
+- **Settings** (`.settings-panel`, a full-screen panel): hold the title in the top bar for `--dur-hold` (it shrinks while held; a quick tap does nothing). Left: section tabs (General, Weather, Calendars, Photos, Night, Backup). Right: the section, with a sticky footer (Reset to defaults · message · Save & restart); Backup has its own buttons.
 
 ## Data (localStorage keys, to be finalized per feature)
 
 | Key | Shape (sketch) |
 |---|---|
-| `portal:settings:v1` | `{ location: {lat, lon, name}, units: "F"\|"C", feeds: [{label, color}], slideshowSeconds, idleMinutes, nightDim: {from, to}, ambient: true }` |
+| `portal:settings:v1` | Only what differs from `config.js`, every part optional: `{ home: {title}, location: {city, latitude, longitude}, weather: {temperatureUnit}, calendar: {feeds: [{label, color}]}, photos: {idleMinutes, slideSeconds}, night: {enabled, from, to, dim, slideshow}, ambient: {enabled} }`. `idleMinutes: 0` = no automatic slideshow. |
+| `portal:backup:v1` | `{ lastExportAt: ms }`: when a backup was last saved. |
 | `portal:groceries:v1` | `[{ id, text, category, done, addedAt: ms, doneAt: ms\|null }]`. `category` is one of `produce dairy meat pantry frozen household other` (`CATEGORIES` in `lib/groceries-data.js`). |
 | `portal:grocery-history:v1` | `{ "<lowercase name>": { text, category, count, lastAdded: ms } }`. Every add, for quick-add chips and category guesses. Capped at 80 names; the least recently added are forgotten. |
 | `portal:timer:v1` | `{ status: "idle"\|"running"\|"paused"\|"done", lastMs, durationMs, endsAt: ms\|null, remainingMs: ms\|null }`. Saved as the end time, so a running timer survives a reload. |
@@ -412,3 +420,5 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 | `portal:weather-cache:v1` | `{ fetchedAt, latitude, longitude, data: <Open-Meteo response> }`. It's only used if it matches `config.js` and covers today. |
 
 IndexedDB database `portal-photos` (v1), store `photos` (keyPath `id`): `{ id, blob, thumb, width, height, addedAt: ms }`. `blob` is a JPEG with longest edge ≤ `PHOTOS.maxEdge` (1920); `thumb` is a 480px JPEG for the grid. Ids start with the time added (base 36), so they sort in upload order. `app.js` calls `navigator.storage.persist()` at startup.
+
+**Backup file** (`lib/backup.js`, version 1): `{ format: "the-portal-backup", version: 1, exportedAt, data: { "<key without portal:>": value }, photos: [{ id, width, height, addedAt, blob: "data:image/jpeg;base64,…", thumb }] }`. Restore validates first, then clears every `portal:*` key and the photo store before writing.

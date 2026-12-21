@@ -8,7 +8,7 @@ a little drifting candle-lit dust.
 It's a plain HTML, CSS and JavaScript web app: no framework, no build step and no
 logins. Everything is meant to be read and tweaked by hand.
 
-**Status:** Phases 1–5 (app shell, weather and countdowns, calendar, groceries, photos) are complete, and it's ready for the wall: it installs to the home screen, opens offline, dims at night and reloads itself nightly. A Settings screen and backup/export are still to come.
+**Status:** Complete: the app shell, weather and countdowns, calendar, groceries, photos, a Settings screen with backup and restore, and everything for running on the wall. It installs to the home screen, opens offline, dims at night and reloads itself nightly.
 
 ---
 
@@ -24,7 +24,7 @@ logins. Everything is meant to be read and tweaked by hand.
 | **Grocery list**: grouped by category, tap to check off (an ink line strikes it through), Clear checked with Undo, quick-add chips for frequent items, item count on Today | ✅ Built |
 | **Photo slideshow**: add photos from the tablet's library (shrunk to screen size and stored on the tablet), delete them from a thumbnail grid; after 3 idle minutes a full-screen slideshow with slow crossfades, a gentle zoom and a gold-framed corner clock | ✅ Built |
 | **Wall-ready**: home-screen install, offline mode, night mode, keep-awake, nightly reload, "Sign-in expired" notice | ✅ Built |
-| **Settings screen and backup/export** | ⏳ Next |
+| **Settings** (hold the title): title, town and °F/°C, calendar names and colors, slideshow timing, night mode, background effects. **Backup and restore** of everything, photos included | ✅ Built |
 
 ## Designed for
 
@@ -37,9 +37,52 @@ logins. Everything is meant to be read and tweaked by hand.
   The dust and flicker switch off automatically if the tablet's "reduce motion"
   setting is on.
 
+## Settings
+
+**Hold the title** in the top bar for a second to open Settings. It's hidden
+on purpose, so children don't change things by accident.
+
+| Section | What you can change |
+|---|---|
+| **General** | The title in the top bar; the drifting dust and candle flicker |
+| **Weather** | Your town (type its name and tap **Search**, or enter the latitude and longitude), °F or °C |
+| **Calendars** | A name and color for each calendar |
+| **Photos** | How long until the slideshow starts (or never), and how long each photo shows |
+| **Night** | Night mode on or off, its hours, how dark, and whether the slideshow runs at night |
+| **Backup** | Save everything to one file, or restore from one (below) |
+
+**Save & restart** saves the changes and restarts the app with them. Closing
+without saving changes nothing. **Reset to defaults** (tap twice) goes back to
+the values in `js/config.js`.
+
+`js/config.js` holds the **defaults**. The Settings screen saves only what you
+changed, on the tablet, and those changes win over the file. Other values (the
+timer presets, refresh times, the 3:00 reload) are in `config.js` only.
+
+### Backup and restore
+
+All the app's data lives on the tablet, and on an iPad **removing the
+home-screen icon deletes it**. Save a backup now and then:
+
+1. **Settings → Backup → Save a backup.** With **Include photos** on, the file
+   holds everything: settings, the grocery list and its quick-add memory,
+   countdowns, the timer and every photo.
+2. On a tablet, the share sheet opens: choose **Save to Files** (iCloud Drive
+   or Google Drive is a good place), or AirDrop or email it to yourself. On a
+   computer, it downloads.
+
+To restore, for example on a new tablet: **Settings → Backup → Choose a
+backup file…** and pick the file. It shows what's inside. Tap **Replace
+everything on this tablet** twice and the app restarts with the backup's data.
+The calendar and weather aren't in the backup; they refill themselves.
+
+The file is plain JSON (`portal-backup-YYYY-MM-DD.json`), with the photos as
+base64 text. Expect about 1.3× the photos' size.
+
 ## Set your location
 
-Open `js/config.js` and change the city name, latitude and longitude:
+Easiest: **Settings → Weather** (above). Or set the default in `js/config.js`,
+changing the city name, latitude and longitude:
 
 ```js
 export const LOCATION = {
@@ -236,7 +279,7 @@ the-portal/
 │       └── timer.css       The kitchen timer
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
-│   ├── config.js           Your settings: location, temperature unit, refresh times, night hours, reload time
+│   ├── config.js           The defaults: location, temperature unit, refresh times, night hours, reload time (the Settings screen overrides some)
 │   ├── router.js           Switches views from the URL hash (#today, #calendar, #groceries, #photos)
 │   ├── lib/
 │   │   ├── calendar-data.js  Fetches, caches and serves calendar events (no UI)
@@ -246,6 +289,8 @@ the-portal/
 │   │   ├── idle.js         Notices when nobody has touched the screen for a while
 │   │   ├── ics.js          Reads .ics files: time zones, repeats, edits, all-day
 │   │   ├── dates.js        Date/time formatting
+│   │   ├── settings.js     config.js defaults + Settings-screen changes (features read settings here)
+│   │   ├── backup.js       Packs and restores everything in one backup file
 │   │   ├── dom.js          el() and icon() helpers for building the page safely
 │   │   └── store.js        localStorage wrapper (portal:* keys)
 │   ├── vendor/
@@ -265,6 +310,10 @@ the-portal/
 │       ├── photos.js       The Photos screen (add, thumbnails, delete)
 │       ├── slideshow.js    The idle slideshow
 │       ├── night.js        Night mode (darker colors, dimming, tap to brighten)
+│       ├── settings.js     Hold the title to open Settings
+│       ├── settings-panel.js  The Settings screen (tabs, Save & restart, Reset)
+│       ├── settings-forms.js  Its sections: General, Weather, Calendars, Photos, Night
+│       ├── settings-backup.js Its Backup section (save, restore)
 │       ├── upkeep.js       Offline support, keep-awake, nightly reload
 │       └── ambient.js      Drifting dust motes
 ├── functions/
@@ -365,8 +414,9 @@ Planned additions are listed in `CLAUDE.md`.
     slow zoom and a 3-second crossfade; tall photos are shown whole. A small
     gold-framed clock sits in the corner. Any tap returns to Today. It waits
     if the countdown editor is open.
-  - **Settings:** `PHOTOS` in `js/config.js` holds the idle time, slide and
-    fade lengths, and the resize size and quality.
+  - **Settings:** the idle time and seconds per photo are on the Settings
+    screen. `PHOTOS` in `js/config.js` holds their defaults, the fade length,
+    and the resize size and quality.
   - **Running for days:** only two photos are ever held in memory (the one
     showing and the one fading in), and each is released after it fades out.
     While the slideshow covers the screen, the app underneath stops drawing.

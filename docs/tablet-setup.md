@@ -35,7 +35,10 @@ You don't need to set these up; they're built in. Times are set in `js/config.js
    Safari's address bar.
 5. If you use Cloudflare Access, sign in **inside the app**: the Home Screen app
    keeps its own data, separate from Safari's.
-6. Add your photos (Photos seal → **Add photos**).
+6. Add your photos (Photos seal → **Add photos**). Hold the title for a second
+   to open **Settings** (town, night hours and more).
+7. Save a backup now and then: **Settings → Backup → Save a backup →
+   Save to Files**.
 
 > **Don't remove the icon.** On iPad, deleting the Home Screen icon also deletes
 > the app's data: grocery list, countdowns and photos.
