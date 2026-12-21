@@ -21,11 +21,11 @@
 
    Reads/writes: photos through lib/photo-db.js (read only).
    Listens for: "portal:slideshow-start".
-   Depends on: lib/photo-db.js, lib/idle.js, lib/dom.js, lib/dates.js, config.js (PHOTOS),
+   Depends on: lib/photo-db.js, lib/idle.js, lib/dom.js, lib/dates.js, lib/settings.js (PHOTOS),
                features/timer.js (isTimerActive), features/night.js (isNight).
    ========================================================================== */
 
-import { PHOTOS, NIGHT } from '../config.js';
+import { PHOTOS, NIGHT } from '../lib/settings.js';
 import { listIds, getPhoto } from '../lib/photo-db.js';
 import { onIdle } from '../lib/idle.js';
 import { el, icon } from '../lib/dom.js';
@@ -75,7 +75,8 @@ export function init(rootEl) {
   document.addEventListener('portal:slideshow-start', () => start());
   document.addEventListener('visibilitychange', onVisibility);
 
-  idle = onIdle(PHOTOS.idleMinutes * 60_000, () => {
+  // idleMinutes 0 = never start by itself ("Start slideshow" on Photos still works).
+  if (PHOTOS.idleMinutes > 0) idle = onIdle(PHOTOS.idleMinutes * 60_000, () => {
     // An editor is open, or a kitchen timer is set (keep its countdown in view): try later.
     if (document.querySelector('dialog[open]') || isTimerActive()) return false;
     if (isNight() && !NIGHT.slideshow) return false;     // no bright photos at night
@@ -100,7 +101,7 @@ async function start() {
   if (gen !== generation) return;
   if (!ok) {                                 // no photos (yet): try again after the next quiet spell
     running = false;
-    idle.reset();
+    idle?.reset();
     return;
   }
 
@@ -124,7 +125,7 @@ function stop() {
   root.classList.remove('is-visible');
   document.body.classList.remove('is-slideshow');
   location.hash = '#today';
-  idle.reset();
+  idle?.reset();
 
   hideTimer = setTimeout(() => {
     root.hidden = true;

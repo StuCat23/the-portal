@@ -33,3 +33,18 @@ export function save(key, value) {
     return false;
   }
 }
+
+export function remove(key) {
+  try {
+    localStorage.removeItem(PREFIX + key);
+  } catch { /* storage disabled: nothing to remove */ }
+}
+
+/** Every key this app has stored, without the "portal:" prefix. */
+export function listKeys() {
+  try {
+    return Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length));
+  } catch {
+    return [];
+  }
+}

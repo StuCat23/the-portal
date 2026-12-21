@@ -19,10 +19,10 @@
      { status: "idle"|"running"|"paused"|"done", lastMs, durationMs,
        endsAt: ms|null, remainingMs: ms|null }
    Exports: isTimerActive() (used by slideshow.js).
-   Depends on: lib/store.js, lib/dom.js, lib/dates.js, config.js (TIMER), features/timer-panel.js.
+   Depends on: lib/store.js, lib/dom.js, lib/dates.js, lib/settings.js (TIMER), features/timer-panel.js.
    ========================================================================== */
 
-import { TIMER } from '../config.js';
+import { TIMER } from '../lib/settings.js';
 import { load, save } from '../lib/store.js';
 import { el, icon } from '../lib/dom.js';
 import { buildTimerPanel, formatDuration } from './timer-panel.js';

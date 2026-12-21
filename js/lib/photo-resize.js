@@ -13,10 +13,10 @@
    One photo is decoded at a time, and every image, canvas and object URL
    is released before the next, so even a big batch doesn't pile up memory.
 
-   Reads/writes: nothing.  Depends on: js/config.js (PHOTOS).
+   Reads/writes: nothing.  Depends on: lib/settings.js (PHOTOS).
    ========================================================================== */
 
-import { PHOTOS } from '../config.js';
+import { PHOTOS } from './settings.js';
 
 const THUMB_EDGE = 480;
 const THUMB_QUALITY = 0.8;

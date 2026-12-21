@@ -12,10 +12,10 @@
    Start closes the panel so the countdown shows in the top bar.
 
    Reads/writes: nothing (timer.js owns the state).
-   Depends on: lib/dom.js, lib/dates.js, config.js (TIMER).
+   Depends on: lib/dom.js, lib/dates.js, lib/settings.js (TIMER).
    ========================================================================== */
 
-import { TIMER } from '../config.js';
+import { TIMER } from '../lib/settings.js';
 import { el, icon } from '../lib/dom.js';
 import { formatTime } from '../lib/dates.js';
 

@@ -16,11 +16,11 @@
 
    Reads/writes: localStorage "portal:weather-cache:v1"
      { fetchedAt: ms, latitude, longitude, data: <Open-Meteo response> }
-   Depends on: config.js, lib/store.js, lib/dom.js, lib/dates.js.
+   Depends on: lib/settings.js, lib/store.js, lib/dom.js, lib/dates.js.
    Icons: the i-wx-* symbols in the sprite in index.html.
    ========================================================================== */
 
-import { LOCATION, WEATHER } from '../config.js';
+import { LOCATION, WEATHER } from '../lib/settings.js';
 import { load, save } from '../lib/store.js';
 import { el, icon } from '../lib/dom.js';
 import { formatTime, formatWeekdayShort, isoDateLocal, parseIsoDate } from '../lib/dates.js';
@@ -178,6 +178,7 @@ function usableCache() {
   const cache = load(CACHE_KEY);
   if (!cache?.data?.daily?.time) return null;
   if (cache.latitude !== LOCATION.latitude || cache.longitude !== LOCATION.longitude) return null;
+  if (cache.data.current_units?.temperature_2m && cache.data.current_units.temperature_2m !== UNIT) return null;   // °F/°C changed
   if (!cache.data.daily.time.includes(isoDateLocal(new Date()))) return null;
   return cache;
 }

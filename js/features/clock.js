@@ -10,11 +10,11 @@
    when the page becomes visible again, because tablets freeze timers while
    asleep.
 
-   Reads/writes: nothing.  Depends on: lib/dates.js, config.js (HOME).
+   Reads/writes: nothing.  Depends on: lib/dates.js, lib/settings.js (HOME).
    ========================================================================== */
 
 import { timeParts, formatLongDate, formatCompactDate } from '../lib/dates.js';
-import { HOME } from '../config.js';
+import { HOME } from '../lib/settings.js';
 
 let els = null;
 let timer = null;

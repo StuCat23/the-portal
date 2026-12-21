@@ -7,16 +7,25 @@
    they move.
 
    Off switches live in CSS: prefers-reduced-motion, body.is-ambient-off
-   (for a future Settings toggle), and body.is-paused (page hidden).
+   (set here when AMBIENT.enabled is off on the Settings screen), and
+   body.is-paused (page hidden).
 
-   Reads/writes: nothing.  Depends on: nothing.
+   Reads/writes: nothing.  Depends on: lib/settings.js (AMBIENT).
    ========================================================================== */
+
+import { AMBIENT } from '../lib/settings.js';
 
 const MOTE_COUNT = 12;   // keep this low: each mote is its own GPU layer
 
 const rand = (min, max) => min + Math.random() * (max - min);
 
 export function init(root) {
+  // Switched off on the Settings screen: no motes, no flicker (theme.css).
+  if (!AMBIENT.enabled) {
+    document.body.classList.add('is-ambient-off');
+    return;
+  }
+
   const frag = document.createDocumentFragment();
 
   for (let i = 0; i < MOTE_COUNT; i++) {

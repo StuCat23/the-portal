@@ -16,10 +16,10 @@
    (so clock changes and a sleeping tablet can't leave it stuck) and
    whenever the screen comes back on.
 
-   Reads/writes: nothing.  Depends on: config.js (NIGHT), lib/dates.js.
+   Reads/writes: nothing.  Depends on: lib/settings.js (NIGHT), lib/dates.js.
    ========================================================================== */
 
-import { NIGHT } from '../config.js';
+import { NIGHT } from '../lib/settings.js';
 import { parseClockTime, msUntilClockTime } from '../lib/dates.js';
 
 const MAX_WAIT_MS = 15 * 60_000;
@@ -53,7 +53,7 @@ function inNightHours(now) {
   const minute = now.getHours() * 60 + now.getMinutes();
   const from = parseClockTime(NIGHT.from);
   const to = parseClockTime(NIGHT.to);
-  if (from === to) return false;                       // same time = night mode off
+  if (!NIGHT.enabled || from === to) return false;     // switched off, or same time = off
   return from < to
     ? minute >= from && minute < to                     // e.g. 01:00–05:00
     : minute >= from || minute < to;                    // e.g. 22:00–06:00 (crosses midnight)

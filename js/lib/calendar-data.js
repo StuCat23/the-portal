@@ -20,10 +20,10 @@
      { fetchedAt: ms,
        calendars: [{ index, sourceName }],
        events: [{ key, calendar: index, title, location, allDay, start: ms, end: ms }] }
-   Depends on: config.js, lib/store.js, lib/ics.js, lib/dates.js.
+   Depends on: lib/settings.js, lib/store.js, lib/ics.js, lib/dates.js.
    ========================================================================== */
 
-import { CALENDAR } from '../config.js';
+import { CALENDAR } from './settings.js';
 import { load, save } from './store.js';
 import { parseCalendar } from './ics.js';
 import { addDays, formatTime, startOfDay } from './dates.js';

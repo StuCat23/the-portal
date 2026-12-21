@@ -16,13 +16,13 @@
 
    Reads/writes: IndexedDB "portal-photos" through lib/photo-db.js.
    Fires: "portal:slideshow-start" (features/slideshow.js listens).
-   Depends on: lib/photo-db.js, lib/photo-resize.js, lib/dom.js, config.js (PHOTOS).
+   Depends on: lib/photo-db.js, lib/photo-resize.js, lib/dom.js, lib/settings.js (PHOTOS).
    ========================================================================== */
 
 import { listThumbs, addPhoto, deletePhoto } from '../lib/photo-db.js';
 import { resizePhoto } from '../lib/photo-resize.js';
 import { el, icon } from '../lib/dom.js';
-import { PHOTOS } from '../config.js';
+import { PHOTOS } from '../lib/settings.js';
 
 const ARM_MS = 3000;
 
@@ -100,7 +100,9 @@ async function render() {
   clearGrid();
   if (photos.length === 0) {
     grid.append(empty('No photos yet.',
-      `Tap “Add photos” to choose some from this tablet. They play as a slideshow after ${PHOTOS.idleMinutes} ${PHOTOS.idleMinutes === 1 ? 'minute' : 'minutes'} without a touch.`));
+      PHOTOS.idleMinutes > 0
+        ? `Tap “Add photos” to choose some from this tablet. They play as a slideshow after ${PHOTOS.idleMinutes} ${PHOTOS.idleMinutes === 1 ? 'minute' : 'minutes'} without a touch.`
+        : 'Tap “Add photos” to choose some from this tablet. Tap “Start slideshow” to play them.'));
     return;
   }
   grid.append(...photos.map(tile));

@@ -15,11 +15,11 @@
       an error or login page. More than 3 hours late (the tablet slept
       through it), it waits for the next night.
 
-   Reads/writes: nothing.  Depends on: config.js (UPKEEP), lib/dates.js,
+   Reads/writes: nothing.  Depends on: lib/settings.js (UPKEEP), lib/dates.js,
    features/timer.js (isTimerActive).
    ========================================================================== */
 
-import { UPKEEP } from '../config.js';
+import { UPKEEP } from '../lib/settings.js';
 import { msUntilClockTime } from '../lib/dates.js';
 import { isTimerActive } from './timer.js';
 
