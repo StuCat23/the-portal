@@ -56,10 +56,14 @@ the-portal/
 ├── README.md                 setup, local dev, deploy and tablet-install steps (for humans)
 ├── index.html                app shell: gold top bar (title, seal nav, timer, date, time) + one view per route; inline SVG icon sprite
 ├── styleguide.html           (planned) dev-only page showing every component and token
-├── manifest.webmanifest      home-screen / fullscreen config
+├── manifest.webmanifest      home-screen / fullscreen config (linked with crossorigin="use-credentials" so it loads behind Cloudflare Access)
+├── sw.js                     service worker: network-first app files with a saved copy for offline; fonts saved-first; never /api/. SHELL_FILES lists every app file
+├── docs/
+│   ├── deploy.md             Cloudflare Pages deploy, ICS_URLS secret, Cloudflare Access, custom domain
+│   └── tablet-setup.md       iPad (Home Screen, Auto-Lock, Guided Access), Android (Fully Kiosk Browser), mounting, charging
 ├── dev-server.py             local no-cache dev server (prints the tablet URL)
 ├── .dev.vars.example         template for local secrets (ICS_URLS); copy to .dev.vars, which is gitignored
-├── _headers                  (planned) Cloudflare Pages response headers (caching, security)
+├── _headers                  Cloudflare Pages response headers: no-cache for sw.js and the manifest, basic security headers (not applied to Functions)
 ├── css/
 │   ├── theme.css             THE design system: tokens, base, ambient layers, app frame and shared
 │   │                         components, in numbered sections. The ONLY place raw colors or sizes live.
@@ -75,7 +79,7 @@ the-portal/
 │       └── settings.css      (planned)
 ├── js/
 │   ├── app.js                entry point: FEATURES list → loads each module (isolated), starts the router
-│   ├── config.js             hand-edited home settings: LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize), HOME (title), TIMER (presets, alarmSeconds)
+│   ├── config.js             hand-edited home settings: LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize), HOME (title), TIMER (presets, alarmSeconds), NIGHT (hours, dim, wake minutes, slideshow, Fully backlight), UPKEEP (reloadAt)
 │   ├── router.js             hash routing (#today, #calendar, #groceries, #photos; later #settings). A view's data-nav picks which seal lights up
 │   ├── lib/                  shared helpers with no UI of their own
 │   │   ├── dom.js            el() element builder, icon() sprite helper
@@ -85,9 +89,8 @@ the-portal/
 │   │   ├── ics.js            wraps vendor/ical.js: VTIMEZONEs, RRULE/EXDATE/RECURRENCE-ID expansion, all-day → plain events in a date range
 │   │   ├── groceries-data.js the grocery list + frequently-added memory; CATEGORIES, guessCategory(); fires portal:groceries-updated
 │   │   ├── calendar-data.js  fetches /api/calendar, caches, refreshes; getEventsForDay(), getCalendars(), getStatus(); fires portal:calendar-updated
-│   │   ├── dates.js          Intl-based formatting (time, long date, weekday) + local YYYY-MM-DD helpers
-│   │   ├── idle.js           onIdle(ms, cb): fires after ms with no touch/key; cb returning false means "ask again later"
-│   │   └── schedule.js       minute-aligned timers, refresh intervals, nightly reload
+│   │   ├── dates.js          Intl-based formatting (time, long date, weekday) + local YYYY-MM-DD helpers + "HH:MM" clock times (msUntilClockTime)
+│   │   └── idle.js           onIdle(ms, cb): fires after ms with no touch/key; cb returning false means "ask again later"
 │   ├── vendor/               third-party code, unmodified: ical.js (+ ical.js.LICENSE)
 │   └── features/             one file per feature; each owns its own DOM and data
 │       ├── ambient.js        spawns dust motes, toggles flicker
@@ -104,8 +107,10 @@ the-portal/
 │       ├── groceries-add.js  its "Add item" card: field, category picker, quick-add chips (built by groceries.js)
 │       ├── groceries-card.js Today card: count seal + the items to buy (tap → #groceries)
 │       ├── photos.js         Photos screen: Add photos (multi-select), thumbnail grid, two-tap delete, Start slideshow
-│       ├── slideshow.js      idle slideshow: two reused <img> layers, crossfade + Ken Burns, corner clock; tap → #today
-│       └── settings.js       location, units, feeds, slideshow, night mode, backup
+│       ├── slideshow.js      idle slideshow: two reused <img> layers, crossfade + Ken Burns, corner clock; tap → #today; not at night
+│       ├── night.js          night mode: html.is-night between NIGHT.from/to, tap to brighten, Fully backlight; isNight(), portal:night-changed
+│       ├── upkeep.js         registers sw.js, Screen Wake Lock, nightly reload (waits while busy; only if the site answers)
+│       └── settings.js       (planned) location, units, feeds, slideshow, night mode, backup
 ├── functions/
 │   └── api/
 │       └── calendar.js       Pages Function: GET /api/calendar → JSON with every feed's ICS text
@@ -165,7 +170,9 @@ the-portal/
   - Calendar feeds refresh every 15 minutes.
   - Weather refreshes every 30 minutes.
 - Revoke object URLs, and decode at most two slideshow images at a time. The Photos grid frees every thumbnail URL when it's hidden. The slideshow hides `.app` and the ambient layers (`visibility: hidden`) while it covers the screen.
-- Reload the page once a night (about 3:00) to clear any slow memory growth.
+- Reload the page once a night (`UPKEEP.reloadAt`, 03:00) to clear any slow memory growth (`upkeep.js`). Never reload while a timer is set, a dialog is open or someone is typing, and only after a HEAD request to the page answers 200 (not offline, not a Cloudflare Access redirect).
+- **Offline:** `sw.js` serves app files network-first (4s timeout, then the saved copy). When adding an app file, add it to `SHELL_FILES`. Data features keep their own caches (localStorage), so the worker never touches `/api/` or Open-Meteo.
+- **Cloudflare Access:** same-origin fetches use `redirect: 'manual'`; an `opaqueredirect` (or 401/403) means the sign-in expired. Show "Sign-in expired", not "Offline", and let a tap reload into the sign-in page.
 
 ### Accessibility and touch
 - Text contrast is at least 4.5:1, or 3:1 for large display text such as the clock and headings.
@@ -320,15 +327,16 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   --dur-fast: 180ms;
   --dur-med: 320ms;
   --dur-slide: 1200ms;
+  --dur-dim: 3s;           /* night veil fading in or out */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Layers */
   --z-ambient: 0;
   --z-content: 10;
   --z-motes: 15;      /* dust drifts over the cards, but never blocks taps */
-  --z-nav: 20;
   --z-dialog: 50;
   --z-screensaver: 90;
+  --z-night-veil: 95;  /* above the slideshow, below the timer alert (top layer) */
   --z-toast: 100;
 }
 ```
@@ -366,6 +374,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Typing mode (`body.is-typing`):** while a list-style field has focus on a touch screen, the top bar folds away so the field and its controls stay above the on-screen keyboard. The viewport meta has `interactive-widget=resizes-content` so Android resizes the page for the keyboard; iOS doesn't, which is why the field sits at the top.
 - **Small gold frame (`.gold-frame--small`):** the masthead plaque scaled down, for the slideshow's corner clock.
 - **Slideshow (`#slideshow`):** a fixed overlay at `--z-screensaver`, outside `.app`. Two `.slide` layers: `.is-top` fades in over `--slide-fade` while the old one stays visible underneath; `.is-moving` runs the `ken-burns` keyframes (scale + drift only). Photos much taller than the screen get `.is-contained` (whole photo on `--night-950`). A tap fades it out (`--dur-med`) and goes to `#today`; the overlay stays in place during the fade so the tap can't click through.
+- **Night mode (`html.is-night`, theme.css 5i):** set by `night.js` on `<html>` (so the section-1 aliases recompute). It redefines the night, parchment, ink, moon, gold and candle tokens to a darker palette (text still ≥ 4.5:1) and stops the ambient effects. `.night-veil` (fixed, `--z-night-veil`, `pointer-events: none`) fades to `--night-dim` opacity over `--dur-dim`; `html.is-night-awake` (a tap) lifts it for `NIGHT.wakeMinutes`. By day the veil is `visibility: hidden`, so it costs nothing.
 - **Toast (planned):** a slim brass plate that slides up from the bottom.
 - **Gold flourishes:** use thin rules, the `#i-corner` filigree (masthead, and featured cards if wanted), and `--gold-400` headings on the dark background.
 
@@ -376,7 +385,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - Opacity stays at 0.15–0.5.
   - `ambient.js` creates them once.
 - **Candle flicker:** one or two fixed glow layers animate `opacity` only. Use an irregular keyframe pattern of about 5–7s with small amplitude (0.85 ↔ 1.0), so it reads as warmth rather than strobing.
-- **Off switches:** `prefers-reduced-motion`, a Settings toggle, the slideshow and night-dim mode all switch every ambient effect off.
+- **Off switches:** `prefers-reduced-motion`, a Settings toggle (planned, `body.is-ambient-off`), the slideshow and night mode (`html.is-night`) all switch every ambient effect off.
 
 ### Layout (1180 × 820 landscape)
 - Two rows: the gold-framed top bar (every view; it holds the seal nav) and the active view.

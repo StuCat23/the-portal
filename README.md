@@ -8,7 +8,7 @@ a little drifting candle-lit dust.
 It's a plain HTML, CSS and JavaScript web app: no framework, no build step and no
 logins. Everything is meant to be read and tweaked by hand.
 
-**Status:** Phases 1–5 (app shell, weather and countdowns, calendar, groceries, photos) are complete. Polish (settings, night dimming, keep-awake, backup) is next.
+**Status:** Phases 1–5 (app shell, weather and countdowns, calendar, groceries, photos) are complete, and it's ready for the wall: it installs to the home screen, opens offline, dims at night and reloads itself nightly. A Settings screen and backup/export are still to come.
 
 ---
 
@@ -23,7 +23,8 @@ logins. Everything is meant to be read and tweaked by hand.
 | **Calendar**: one or more iCloud calendars, color-coded. Today's events on the Today screen; tap for a 7-day **This Week** view. Repeating events, all-day events and time zones handled; works offline | ✅ Built |
 | **Grocery list**: grouped by category, tap to check off (an ink line strikes it through), Clear checked with Undo, quick-add chips for frequent items, item count on Today | ✅ Built |
 | **Photo slideshow**: add photos from the tablet's library (shrunk to screen size and stored on the tablet), delete them from a thumbnail grid; after 3 idle minutes a full-screen slideshow with slow crossfades, a gentle zoom and a gold-framed corner clock | ✅ Built |
-| **Polish**: settings, night dimming, keep-awake, offline mode, backup/export | ⏳ Phase 6 |
+| **Wall-ready**: home-screen install, offline mode, night mode, keep-awake, nightly reload, "Sign-in expired" notice | ✅ Built |
+| **Settings screen and backup/export** | ⏳ Next |
 
 ## Designed for
 
@@ -167,6 +168,7 @@ Stop it with **Ctrl+C**. If you change `.dev.vars`, restart Wrangler.
 | "The calendar needs its Cloudflare helper." | The page is being served by `dev-server.py`, which can't run the function. Use Wrangler. |
 | "No calendar connected yet." | `ICS_URLS` is empty: `.dev.vars` is missing or not in the folder you ran Wrangler from. |
 | `"ok": false, "error": "HTTP 404"` | That link is wrong, or the calendar is no longer public. Copy it again. |
+| "Sign-in expired" | The Cloudflare Access sign-in ran out. Tap the Events card to sign in again. |
 | A burgundy "1 calendar offline" tag | One link failed; the others still show, along with that calendar's last good copy. |
 
 New events show up after iCloud publishes them (this can take a while),
@@ -174,20 +176,40 @@ plus up to 10 minutes of Cloudflare caching and the app's 15-minute refresh.
 
 ### 4. Deploy to Cloudflare Pages
 
-1. Push the project to GitHub, then in the Cloudflare dashboard go to
-   **Workers & Pages → Create → Pages → Connect to Git** and choose the repository.
-2. Build settings: **Framework preset:** None · **Build command:** (empty) ·
-   **Output directory:** `/`.
-3. In the Pages project, open **Settings → Variables and Secrets**, add
-   `ICS_URLS` as a **Secret** with the same value as in `.dev.vars`, and save.
-4. **Redeploy** (settings apply to the next deployment). Then open
-   `https://<your-project>.pages.dev/api/calendar` to check it.
+Step by step, including the `ICS_URLS` secret and a Cloudflare Access sign-in:
+**[docs/deploy.md](docs/deploy.md)**.
 
-- **The whole folder is served**, including this README and `CLAUDE.md`. Neither
-  contains secrets.
-- **Consider Cloudflare Access** (free) to put a one-time email login in front of the
-  site. Otherwise anyone who finds the URL can see your calendar through
-  `/api/calendar`.
+## Running it on the wall
+
+**[docs/tablet-setup.md](docs/tablet-setup.md)** walks through:
+- **iPad:** Add to Home Screen, Auto-Lock off, Guided Access
+- **Android:** Fully Kiosk Browser
+- wall mounting and charging
+
+Built in, for a screen that never turns off:
+
+- **Installs full-screen** from the home screen (`manifest.webmanifest`), and
+  **opens offline**: a service worker (`sw.js`) keeps a copy of the app. It
+  always fetches the latest files first and uses the copy only when the network
+  fails.
+- **Night mode** (`NIGHT` in `js/config.js`, default 22:00–06:00):
+  - a darker palette, and a dark layer that dims the screen
+  - a tap brightens it for a minute
+  - no slideshow at night
+  - in Fully Kiosk Browser it can also lower the real screen brightness
+- **Keeps the screen awake** (Screen Wake Lock) where the browser allows it.
+- **Reloads itself at 03:00** (`UPKEEP`) to clear any slow memory build-up. It
+  waits while a timer is running or an editor is open, and skips the reload if
+  the site can't be reached or the sign-in has expired.
+- **Light on the tablet:**
+  - only cheap animations (moving and fading), paused when the screen is off
+    and stopped at night
+  - timers aligned to the minute
+  - photos released from memory as soon as they're off screen
+
+  Measured in Chrome: about 0.1 s of work per minute on the Today screen (0.02 s
+  at night), and no growth in memory, page elements or listeners after
+  hundreds of screen changes.
 
 ## Project structure
 
@@ -195,6 +217,11 @@ plus up to 10 minutes of Cloudflare caching and the app's 15-minute refresh.
 the-portal/
 ├── index.html              App shell: gold top bar with the seal buttons, one view per route, icon sprite
 ├── manifest.webmanifest    Full-screen / home-screen settings
+├── sw.js                   Service worker: keeps a copy of the app so it opens offline
+├── _headers                Cloudflare Pages response headers (no caching for sw.js, security headers)
+├── docs/
+│   ├── deploy.md           Deploying to Cloudflare Pages, step by step
+│   └── tablet-setup.md     iPad and Android setup, wall mounting, charging
 ├── dev-server.py           Local no-cache server that prints the tablet URL
 ├── CLAUDE.md               Project goals, conventions and design system (for AI-assisted work)
 ├── css/
@@ -209,7 +236,7 @@ the-portal/
 │       └── timer.css       The kitchen timer
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
-│   ├── config.js           Your settings: location, temperature unit, refresh times
+│   ├── config.js           Your settings: location, temperature unit, refresh times, night hours, reload time
 │   ├── router.js           Switches views from the URL hash (#today, #calendar, #groceries, #photos)
 │   ├── lib/
 │   │   ├── calendar-data.js  Fetches, caches and serves calendar events (no UI)
@@ -237,6 +264,8 @@ the-portal/
 │       ├── groceries-card.js The Groceries card on Today
 │       ├── photos.js       The Photos screen (add, thumbnails, delete)
 │       ├── slideshow.js    The idle slideshow
+│       ├── night.js        Night mode (darker colors, dimming, tap to brighten)
+│       ├── upkeep.js       Offline support, keep-awake, nightly reload
 │       └── ambient.js      Drifting dust motes
 ├── functions/
 │   └── api/calendar.js     Cloudflare Pages Function: GET /api/calendar
