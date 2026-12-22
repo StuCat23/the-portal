@@ -1,7 +1,7 @@
 /* ==========================================================================
    lib/backup.js: everything on this tablet, in one file
    --------------------------------------------------------------------------
-   createBackup() packs every portal:* localStorage key (settings, grocery
+   createBackup() packs every portal:* localStorage key (settings, the to-do
    list and its memory, countdowns, the timer) plus, if asked, every photo,
    into one JSON file. readBackup() checks a file and summarizes it;
    restoreBackup() replaces this tablet's data with it.
@@ -73,7 +73,7 @@ export async function readBackup(file) {
   return {
     backup,
     exportedAt: backup.exportedAt,
-    groceries: count('groceries:v1'),
+    todos: count('todos:v1') + count('groceries:v1'),   // older backups hold the grocery list, which becomes to-dos
     countdowns: count('countdowns:v1'),
     photos: backup.photos.length,
     hasSettings: Boolean(backup.data['settings:v1']),

@@ -123,7 +123,7 @@ export function buildBackupSection() {
   const node = el('div', { class: 'settings__section' },
     el('div', { class: 'settings__group' },
       el('h3', { class: 'settings__heading' }, 'Save a backup'),
-      el('p', { class: 'setting__note' }, 'Everything kept on this tablet: settings, the grocery list, countdowns and photos. On an iPad, removing the home-screen icon deletes all of it, so save a backup now and then.'),
+      el('p', { class: 'setting__note' }, 'Everything kept on this tablet: settings, the to-do list, countdowns and photos. On an iPad, removing the home-screen icon deletes all of it, so save a backup now and then.'),
       withPhotos.node,
       el('div', { class: 'settings__actions' }, saveButton),
       saveMessage, last),
@@ -158,10 +158,10 @@ async function deliver(file) {
   return true;
 }
 
-function describe({ exportedAt, groceries, countdowns, photos, hasSettings }) {
+function describe({ exportedAt, todos, countdowns, photos, hasSettings }) {
   const when = exportedAt ? `${formatShortDate(new Date(exportedAt))}, ${formatTime(new Date(exportedAt))}` : 'an unknown date';
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  const parts = [plural(groceries, 'grocery item'), plural(countdowns, 'countdown'), plural(photos, 'photo')];
+  const parts = [plural(todos, 'to-do'), plural(countdowns, 'countdown'), plural(photos, 'photo')];
   if (hasSettings) parts.push('settings');
   return `Backup from ${when}: ${parts.join(' · ')}.`;
 }

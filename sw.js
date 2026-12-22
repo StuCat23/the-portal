@@ -22,7 +22,7 @@
    Reads/writes: Cache Storage ("portal-shell-…", "portal-fonts-…").
    ========================================================================== */
 
-const VERSION = 'v1';
+const VERSION = 'v2';   // v2: Groceries became To Do
 const SHELL_CACHE = `portal-shell-${VERSION}`;
 const FONT_CACHE = 'portal-fonts-v1';
 const NETWORK_TIMEOUT_MS = 4000;
@@ -34,12 +34,12 @@ const SHELL_FILES = [
   'css/theme.css',
   'css/views/calendar.css',
   'css/views/countdowns.css',
-  'css/views/groceries.css',
   'css/views/photos.css',
   'css/views/settings.css',
   'css/views/slideshow.css',
   'css/views/timer.css',
   'css/views/today.css',
+  'css/views/todos.css',
   'js/app.js',
   'js/config.js',
   'js/router.js',
@@ -47,22 +47,19 @@ const SHELL_FILES = [
   'js/lib/calendar-data.js',
   'js/lib/dates.js',
   'js/lib/dom.js',
-  'js/lib/groceries-data.js',
   'js/lib/ics.js',
   'js/lib/idle.js',
   'js/lib/photo-db.js',
   'js/lib/photo-resize.js',
   'js/lib/settings.js',
   'js/lib/store.js',
+  'js/lib/todos-data.js',
   'js/features/ambient.js',
   'js/features/calendar-week.js',
   'js/features/calendar.js',
   'js/features/clock.js',
   'js/features/countdowns-panel.js',
   'js/features/countdowns.js',
-  'js/features/groceries-add.js',
-  'js/features/groceries-card.js',
-  'js/features/groceries.js',
   'js/features/night.js',
   'js/features/photos.js',
   'js/features/settings-backup.js',

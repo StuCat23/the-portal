@@ -1,7 +1,7 @@
 /* ==========================================================================
    router.js: hash-based routing between views
    --------------------------------------------------------------------------
-   The URL hash names the visible view: #today, #groceries, #photos.
+   The URL hash names the visible view: #today, #todos, #calendar, #photos.
    Each view is an element with data-route="NAME" (id "view-NAME"). Nav links
    with a matching data-route get the .is-active class. A view without its
    own seal can light up another one with data-nav, e.g. the week view

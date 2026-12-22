@@ -4,7 +4,7 @@
   ---------------------------------
   Layout: gold-framed bar with the title, seal nav, timer, date and time (top) · the active view.
   Each view is a <section class="view" id="view-NAME">; js/router.js shows the
-  one named in the URL hash (#today, #groceries, #photos).
+  one named in the URL hash (#today, #todos, #photos).
   Icons are SVG <symbol>s in the sprite below, used as <svg><use href="#i-…"/>,
   so they take their color from CSS (currentColor).
 -->
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="css/views/today.css">
   <link rel="stylesheet" href="css/views/countdowns.css">
   <link rel="stylesheet" href="css/views/calendar.css">
-  <link rel="stylesheet" href="css/views/groceries.css">
+  <link rel="stylesheet" href="css/views/todos.css">
   <link rel="stylesheet" href="css/views/photos.css">
   <link rel="stylesheet" href="css/views/slideshow.css">
   <link rel="stylesheet" href="css/views/timer.css">
@@ -58,8 +58,8 @@
         <path d="M12 2.5c2.2 2.4 2.4 4.6 0 6.3-2.4-1.7-2.2-3.9 0-6.3z" fill="currentColor" fill-opacity="0.35"/>
         <path d="M9 11h6v9H9z"/><path d="M12 9v2"/><path d="M5.5 21h13"/>
       </symbol>
-      <symbol id="i-basket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 10h18l-2 10H5z"/><path d="M8 10l3-6M16 10l-3-6"/><path d="M9 13v4M12 13v4M15 13v4"/>
+      <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7l1.5 1.5L8 6M4 13l1.5 1.5L8 12"/><rect x="4" y="17.5" width="3.5" height="3.5" rx="0.5"/><path d="M11 7.5h9M11 13.5h9M11 19.5h6"/>
       </symbol>
       <symbol id="i-frame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="18" height="16" rx="1"/><path d="M6 17l4-5 3 3 2-2 3 4"/><circle cx="16" cy="8.5" r="1.5"/>
@@ -212,10 +212,11 @@
         <div class="card__body"></div>
       </article>
 
-      <article class="card card--groceries" role="button" tabindex="0" aria-label="Groceries. Tap to open the list.">
+      <!-- Filled in by js/features/todos-card.js; tapping opens the To Do screen -->
+      <article class="card card--todos" role="button" tabindex="0" aria-label="To do. Tap to open the list.">
         <header class="card__header">
-          <svg class="card__icon" aria-hidden="true"><use href="#i-basket"/></svg>
-          <h2 class="card__title">Groceries</h2>
+          <svg class="card__icon" aria-hidden="true"><use href="#i-list"/></svg>
+          <h2 class="card__title">To Do</h2>
         </header>
         <div class="card__body"></div>
       </article>
@@ -237,9 +238,9 @@
       </article>
     </section>
 
-    <!-- ===== View: Groceries (js/features/groceries.js builds both cards) =====
+    <!-- ===== View: To Do (js/features/todos.js builds both cards) =====
          Opened from the Today card; no seal of its own, so data-nav keeps Today lit. -->
-    <section class="view" id="view-groceries" data-route="groceries" data-nav="today" hidden></section>
+    <section class="view" id="view-todos" data-route="todos" data-nav="today" hidden></section>
 
     <!-- ===== View: Photos (js/features/photos.js builds the card) ===== -->
     <section class="view" id="view-photos" data-route="photos" hidden></section>

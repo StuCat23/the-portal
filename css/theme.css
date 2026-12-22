@@ -617,7 +617,7 @@ body.is-paused .mote { animation-play-state: paused; }
   background: var(--event-color, var(--cal-burgundy));
 }
 
-/* Ruled list used inside cards (events, groceries…) */
+/* Ruled list used inside cards (events, countdowns, to-dos…) */
 .ruled-list > li {
   display: flex;
   align-items: center;
@@ -905,7 +905,7 @@ button.seal:active { transform: scale(0.94); }
 /* ---------- 5h. Typing mode ---------------------------------------------- */
 /* While an on-screen keyboard is up for a list-style input, fold away the
    top bar so the input and its controls stay above the keyboard.
-   Set by features (e.g. groceries-add.js) via body.is-typing. */
+   Set by features (e.g. todos-add.js) via body.is-typing. */
 
 body.is-typing .masthead { display: none; }
 body.is-typing .app { grid-template-rows: minmax(0, 1fr); }
