@@ -79,7 +79,7 @@ the-portal/
 │       └── settings.css      the Settings screen (tabs, sections, sticky Save footer)
 ├── js/
 │   ├── app.js                entry point: FEATURES list → loads each module (isolated), starts the router
-│   ├── config.js             hand-edited DEFAULTS (the Settings screen overrides some; features never import it directly): LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize), HOME (title), TIMER (presets, alarmSeconds), NIGHT (enabled, hours, dim, wake minutes, slideshow, Fully backlight), AMBIENT (enabled), UPKEEP (reloadAt)
+│   ├── config.js             hand-edited DEFAULTS (the Settings screen overrides some; features never import it directly): LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize), HOME (title), TIMER (presets, alarmSeconds), COUNTDOWNS (withinDays, max, yearly holiday rules), NIGHT (enabled, hours, dim, wake minutes, slideshow, Fully backlight), AMBIENT (enabled), UPKEEP (reloadAt)
 │   ├── router.js             hash routing (#today, #calendar, #todos, #photos; Settings is a dialog, not a route). A view's data-nav picks which seal lights up
 │   ├── lib/                  shared helpers with no UI of their own
 │   │   ├── dom.js            el() element builder, icon() sprite helper
@@ -90,6 +90,7 @@ the-portal/
 │   │   ├── photo-resize.js   File → screen-sized JPEG + thumbnail via <img> (EXIF rotation) and canvas, one at a time
 │   │   ├── ics.js            wraps vendor/ical.js: VTIMEZONEs, RRULE/EXDATE/RECURRENCE-ID expansion, all-day → plain events in a date range
 │   │   ├── calendar-data.js  fetches /api/calendar, caches, refreshes; getEventsForDay(), getCalendars(), getStatus(); fires portal:calendar-updated
+│   │   ├── holidays.js       upcomingHolidays(rules): each COUNTDOWNS.holidays rule ('MM-DD', nth weekday, Easter ± days) on its next date
 │   │   ├── dates.js          Intl-based formatting (time, long date, weekday) + local YYYY-MM-DD helpers + "HH:MM" clock times (msUntilClockTime)
 │   │   └── idle.js           onIdle(ms, cb): fires after ms with no touch/key; cb returning false means "ask again later"
 │   ├── vendor/               third-party code, unmodified: ical.js (+ ical.js.LICENSE)
@@ -99,7 +100,7 @@ the-portal/
 │       ├── timer.js          kitchen timer seal in the top bar; state, ticking, "Time's up" alert + Web Audio chime; isTimerActive()
 │       ├── timer-panel.js    its setting panel (presets, ±min, Start / Pause / Stop), built by timer.js
 │       ├── weather.js        "The Skies" card, from Open-Meteo: current temp/conditions, today's high/low, 3-day forecast; cached for offline
-│       ├── countdowns.js     countdown data + Today "Days Until" card (next 3 upcoming; past ones hidden)
+│       ├── countdowns.js     countdown data + Today "Days Until" card (own countdowns + config holidays, within COUNTDOWNS.withinDays (30), at most COUNTDOWNS.max (3); past ones hidden)
 │       ├── countdowns-panel.js  full-screen add/edit/delete editor (a <dialog>), opened from the card
 │       ├── today.js          composes the home screen ("today at a glance")
 │       ├── calendar.js       Today's events card (rows fit to the available height; tap → #calendar)
@@ -397,7 +398,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - Two rows: the gold-framed top bar (every view; it holds the seal nav) and the active view.
 - **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (the height The Skies needs) and the second gets the rest:
   - **Left:** Events (tall; the whole card opens This Week, and "This week ›" sits at the bottom).
-  - **Top right:** The Skies (weather, titled like the other cards) beside Days Until (the countdowns: 3 one-line rows, number then title; the whole card is a button that opens the editor).
+  - **Top right:** The Skies (weather, titled like the other cards) beside Days Until (the countdowns plus yearly holidays from config.js, only within 30 days: up to 3 one-line rows, number then title; the whole card is a button that opens the editor).
   - **Bottom right:** To Do, a wide card across both columns (a count seal by the title, the tasks to do in two columns, "+ N more"; it re-counts what fits when its size changes; the whole card opens #todos).
 - **Other views** fill the middle row with parchment cards.
 - **Photos** (`#photos`): one card. Header: title + "N photos · size", a status line, "Start slideshow" and "+ Add photos" plates. Body: a scrolling grid of 4:3 thumbnails (`minmax(200px, 1fr)`), each with a 64px delete seal in its corner.

@@ -19,7 +19,7 @@ logins. Everything is meant to be read and tweaked by hand.
 | **App shell**: a slim gold-framed top bar (your home's title, wax-seal buttons for Today, Photos and a kitchen timer, the date and time), night-stone background, candle glow, dust motes | ✅ Built |
 | **Today at a glance**: Events, The Skies (weather), Days Until (countdowns) and To Do cards | ✅ Built |
 | **Weather**: current °F and conditions, today's high/low, 3-day forecast, hand-drawn icons, works offline | ✅ Built |
-| **Countdowns**: the next 3 on Today's "Days Until" card ("12 │ 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
+| **Countdowns**: up to 3 in the next 30 days on Today's "Days Until" card ("12 │ 🏖️ Beach Trip"), mixing your own (a full-screen editor adds, edits and deletes them) with yearly holidays that appear on their own | ✅ Built |
 | **Calendar**: one or more iCloud calendars, color-coded. Today's events on the Today screen; tap for a 7-day **This Week** view. Repeating events, all-day events and time zones handled; works offline | ✅ Built |
 | **To-do list**: tap to tick off (an ink line strikes it through), Clear done with Undo, quick-add chips for frequent tasks, task count on Today. It replaced the grocery list; old grocery items move across as to-dos | ✅ Built |
 | **Photo slideshow**: add photos from the tablet's library (shrunk to screen size and stored on the tablet), delete them from a thumbnail grid; after 3 idle minutes a full-screen slideshow with slow crossfades, a gentle zoom and a gold-framed corner clock | ✅ Built |
@@ -287,6 +287,7 @@ the-portal/
 │   │   ├── photo-resize.js Shrinks photos to screen size when they're added
 │   │   ├── idle.js         Notices when nobody has touched the screen for a while
 │   │   ├── ics.js          Reads .ics files: time zones, repeats, edits, all-day
+│   │   ├── holidays.js     Works out the next date of each holiday in config.js
 │   │   ├── dates.js        Date/time formatting
 │   │   ├── settings.js     config.js defaults + Settings-screen changes (features read settings here)
 │   │   ├── backup.js       Packs and restores everything in one backup file
@@ -351,6 +352,17 @@ Planned additions are listed in `CLAUDE.md`.
     emoji. Pick one of the quick emoji or type any other in the box.
   - **Deleting:** it takes a second tap within 3 seconds, so a stray touch
     can't remove anything.
+  - **What the card shows:** your countdowns and the holidays together,
+    soonest first, only those within the next 30 days, and at most 3. Change
+    these in `COUNTDOWNS` (`withinDays`, `max`) in `js/config.js`. A countdown
+    further away still waits in the editor and appears once it's in range.
+  - **Holidays:** New Year's, Valentine's, St. Patrick's, Easter, Mother's
+    and Father's Day, Memorial Day, Independence Day, Labor Day, Halloween,
+    Thanksgiving, Christmas and New Year's Eve appear by themselves each year.
+    They aren't in the editor: add, remove or change them in
+    `COUNTDOWNS.holidays` in `js/config.js` (a fixed date, "the 4th Thursday
+    of November" style, or days from Easter). If you add your own countdown
+    with the same name on the same day, the holiday isn't shown twice.
   - **Past countdowns:** they disappear from Today the day after, and stay
     (faded) in the editor so you can re-date or delete them.
   - **Day changes:** the card updates itself at midnight.
