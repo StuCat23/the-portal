@@ -1,11 +1,16 @@
 /* ==========================================================================
    features/countdowns.js: countdown data + the Today card
    --------------------------------------------------------------------------
-   The Today card ("Days Until") shows the next 3 upcoming countdowns,
-   soonest first:     12 │ 🏖️ Beach Trip
+   The Today card ("Days Until") shows what's coming up, soonest first:
+                      12 │ 🏖️ Beach Trip
                    Today │ 🎄 Christmas
+   It mixes your own countdowns with the yearly holidays in config.js
+   (COUNTDOWNS.holidays, worked out by lib/holidays.js), and shows at most
+   COUNTDOWNS.max (3) within COUNTDOWNS.withinDays (30). A holiday steps
+   aside if you saved a countdown with the same name on the same day.
    Countdowns whose date has passed are hidden from the card automatically.
    They stay in the editor, faded, so you can re-date or delete them.
+   Holidays aren't in the editor: change them in config.js.
 
    Tapping the card opens the full-screen editor (countdowns-panel.js),
    which hands back the edited list for us to save.
@@ -15,16 +20,18 @@
 
    Reads/writes: localStorage "portal:countdowns:v1"
      [{ id: string, title: string, date: "YYYY-MM-DD", emoji: string ("" = none) }]
-   Depends on: lib/store.js, lib/dom.js, lib/dates.js, countdowns-panel.js.
+   Depends on: lib/settings.js, lib/holidays.js, lib/store.js, lib/dom.js,
+   lib/dates.js, countdowns-panel.js.
    ========================================================================== */
 
+import { COUNTDOWNS } from '../lib/settings.js';
+import { upcomingHolidays } from '../lib/holidays.js';
 import { load, save } from '../lib/store.js';
 import { el } from '../lib/dom.js';
 import { daysUntil, msUntilMidnight } from '../lib/dates.js';
 import { openCountdownsPanel } from './countdowns-panel.js';
 
 const STORAGE_KEY = 'countdowns:v1';
-const CARD_LIMIT = 3;
 
 let card = null;
 let body = null;
@@ -47,9 +54,16 @@ function saveCountdowns(list) {
   render();
 }
 
-/** Countdowns from today onward, soonest first. */
+/** For the card: your countdowns and the holidays from today to
+    withinDays ahead, soonest first, at most max. */
 function upcoming() {
-  return getCountdowns().filter((c) => daysUntil(c.date) >= 0);
+  const inRange = (c) => { const d = daysUntil(c.date); return d >= 0 && d <= COUNTDOWNS.withinDays; };
+  const own = getCountdowns().filter(inRange);
+  const sameAsOwn = (h) => own.some((c) => c.date === h.date && c.title.trim().toLowerCase() === h.title.toLowerCase());
+  const holidays = upcomingHolidays(COUNTDOWNS.holidays ?? []).filter((h) => inRange(h) && !sameAsOwn(h));
+  return [...own, ...holidays]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title))
+    .slice(0, COUNTDOWNS.max);
 }
 
 
@@ -93,13 +107,13 @@ function scheduleMidnight() {
 /* ---------- Rendering ---------------------------------------------------- */
 
 function render() {
-  const next = upcoming().slice(0, CARD_LIMIT);
+  const next = upcoming();
 
   if (next.length === 0) {
     body.replaceChildren(
       el('div', { class: 'countdown-empty' },
-        el('p', {}, 'Nothing to count down to yet.'),
-        el('p', { class: 'card__note' }, 'Tap here to add a trip, birthday or holiday.'),
+        el('p', {}, `Nothing in the next ${COUNTDOWNS.withinDays} days.`),
+        el('p', { class: 'card__note' }, 'Tap here to add a trip or birthday.'),
       ),
     );
     return;

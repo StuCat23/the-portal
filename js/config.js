@@ -51,6 +51,38 @@ export const CALENDAR = {
 };
 
 
+/* The "Days Until" card on Today: your own countdowns (added on the card)
+   plus the holidays below, which appear on their own every year.
+   withinDays: only show what's this many days away or sooner.
+   max:        show at most this many (soonest first).
+   holidays:   delete a line to drop a holiday, or add your own. A date is
+     one of:  date: 'MM-DD'                      the same day every year
+              month, weekday, nth                e.g. 4th Thursday of November
+                (weekday 0 = Sunday … 6 = Saturday; nth: -1 = the last one)
+              easter: 0                          Easter Sunday (+/- days, e.g. -2 = Good Friday)
+     If you add your own countdown with the same name on the same day, the
+     holiday steps aside so it isn't shown twice. */
+export const COUNTDOWNS = {
+  withinDays: 30,
+  max: 3,
+  holidays: [
+    { title: 'New Year\'s Day',   emoji: '🎆', date: '01-01' },
+    { title: 'Valentine\'s Day',  emoji: '❤️', date: '02-14' },
+    { title: 'St. Patrick\'s Day', emoji: '☘️', date: '03-17' },
+    { title: 'Easter',            emoji: '🐣', easter: 0 },
+    { title: 'Mother\'s Day',     emoji: '💐', month: 5, weekday: 0, nth: 2 },
+    { title: 'Memorial Day',      emoji: '🎖️', month: 5, weekday: 1, nth: -1 },
+    { title: 'Father\'s Day',     emoji: '👔', month: 6, weekday: 0, nth: 3 },
+    { title: 'Independence Day',  emoji: '🇺🇸', date: '07-04' },
+    { title: 'Labor Day',         emoji: '🛠️', month: 9, weekday: 1, nth: 1 },
+    { title: 'Halloween',         emoji: '🎃', date: '10-31' },
+    { title: 'Thanksgiving',      emoji: '🦃', month: 11, weekday: 4, nth: 4 },
+    { title: 'Christmas',         emoji: '🎄', date: '12-25' },
+    { title: 'New Year\'s Eve',   emoji: '🥂', date: '12-31' },
+  ],
+};
+
+
 /* Photos and the idle slideshow.
    idleMinutes:  start the slideshow after this long with no touches.
    slideSeconds: how long each photo stays up (the zoom runs over this time).

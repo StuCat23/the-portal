@@ -47,6 +47,7 @@ const SHELL_FILES = [
   'js/lib/calendar-data.js',
   'js/lib/dates.js',
   'js/lib/dom.js',
+  'js/lib/holidays.js',
   'js/lib/ics.js',
   'js/lib/idle.js',
   'js/lib/photo-db.js',

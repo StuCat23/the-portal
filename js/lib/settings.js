@@ -44,7 +44,7 @@ export const CALENDAR = merged('calendar');
 export const PHOTOS = merged('photos');
 export const NIGHT = merged('night');
 export const AMBIENT = merged('ambient');
-export const { TIMER, UPKEEP } = DEFAULTS;    // not on the Settings screen (yet)
+export const { TIMER, UPKEEP, COUNTDOWNS } = DEFAULTS;    // not on the Settings screen (yet)
 
 /** Save the Settings screen's values ({ home: {...}, night: {...}, … }); keeps only what differs from config.js. */
 export function saveSettings(values) {
