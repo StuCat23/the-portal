@@ -99,7 +99,7 @@ the-portal/
 │       ├── clock.js          top bar: title (HOME.title) + date + time
 │       ├── timer.js          kitchen timer seal in the top bar; state, ticking, "Time's up" alert + Web Audio chime; isTimerActive()
 │       ├── timer-panel.js    its setting panel (presets, ±min, Start / Pause / Stop), built by timer.js
-│       ├── weather.js        Open-Meteo: current temp/conditions, today's high/low, 3-day forecast; cached for offline
+│       ├── weather.js        "The Skies" card, from Open-Meteo: current temp/conditions, today's high/low, 3-day forecast; cached for offline
 │       ├── countdowns.js     countdown data + Today card (next 3 upcoming; past ones hidden)
 │       ├── countdowns-panel.js  full-screen add/edit/delete editor (a <dialog>), opened from the card
 │       ├── today.js          composes the home screen ("today at a glance")
@@ -359,7 +359,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **Static only:** never animate the mask or use live SVG filters.
   - **Text and accents:** `--ink-900` text, `--font-body`. Card titles use `--font-display` in `--ink-700` with a thin gold rule underneath.
   - **Modifiers:** named per card for grid placement (`.card--events`, `.card--weather`…). Add `.card--quiet` (lower contrast) when it's needed.
-  - **`.tag`:** a small burgundy label pinned over the card's top edge (for example, "Sample" or "Offline"). `.tag--quiet` (gold on night stone) is for normal status, such as the weather's "City · updated time".
+  - **`.tag`:** a small burgundy label pinned over the card's top edge (for example, "Sample" or "Offline"). `.tag--quiet` (gold on night stone) is for normal status, such as the calendar's last update. The Skies (weather) card shows a tag only when offline.
   - **`.ruled-list`:** rows of at least 52px separated by dashed ink rules, used for events, countdowns and groceries.
   - **`.card__more`:** a right-aligned Cinzel "This week ›" line at the bottom of a tappable card.
 - **Calendar colors:** `--cal-burgundy|forest|gold|sapphire|plum|copper`, picked per feed in `config.js`. JS sets `--event-color` on an event, and `.cal-dot` (a small wax drop), chip edges and all-day bars read it. All are dark enough to carry parchment-colored text.
@@ -396,10 +396,10 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 
 ### Layout (1180 × 820 landscape)
 - Two rows: the gold-framed top bar (every view; it holds the seal nav) and the active view.
-- **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (Weather's own height) and the second gets the rest:
+- **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (the height The Skies needs) and the second gets the rest:
   - **Left:** Events (tall; the whole card opens This Week, and "This week ›" sits at the bottom).
-  - **Middle:** Weather on top, Countdowns below (3 compact rows; the whole card is a button that opens the editor).
-  - **Right:** Groceries (tall; a count seal by the title, the items to buy, "+ N more"; the whole card opens #groceries).
+  - **Top right:** The Skies (weather, titled like the other cards) beside Countdowns (3 compact rows; the whole card is a button that opens the editor).
+  - **Bottom right:** Groceries, a wide card across both columns (a count seal by the title, the items to buy in two columns, "+ N more"; it re-counts what fits when its size changes; the whole card opens #groceries).
 - **Other views** fill the middle row with parchment cards.
 - **Photos** (`#photos`): one card. Header: title + "N photos · size", a status line, "Start slideshow" and "+ Add photos" plates. Body: a scrolling grid of 4:3 thumbnails (`minmax(200px, 1fr)`), each with a 64px delete seal in its corner.
 - **Groceries** (`#groceries`) has no seal: tap the Groceries card on Today to open it, and the Today seal (lit via `data-nav="today"`) to go back. It's the list card (`1.55fr`: two newspaper columns of category groups, 64px rows) beside the "Add item" card (`1fr`: field + add seal, 4×2 category chips, quick-add chips).
