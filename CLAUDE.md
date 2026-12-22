@@ -7,7 +7,7 @@ in the spirit of a Skylight calendar. Adults only, no logins, touch-first.
 
 1. **Today at a glance (home screen)**: a gold top bar (home title, navigation seals, kitchen timer, date and time), today's events, current weather and forecast, and countdowns ("12 days until Grandma visits").
 2. **Calendar**: a view-only family calendar read from one or more iCloud public calendar (.ics) feeds.
-3. **Grocery list**: added to, checked off and cleared by touch on the wall screen.
+3. **To-do list**: added to, checked off and cleared by touch on the wall screen. (It replaced a grocery list; old grocery data moves across on first load.)
 4. **Photo slideshow**: photos uploaded into the app on the tablet and stored on the tablet.
 5. **Runs all day, every day**: stays responsive and stable for days without a reload, uses little battery and CPU, and degrades gracefully when the Wi-Fi drops.
 
@@ -21,7 +21,7 @@ in the spirit of a Skylight calendar. Adults only, no logins, touch-first.
 
 - **Plain HTML, CSS and JavaScript.** Native ES modules (`<script type="module">`), with no transpiling. Every file should be readable and tweakable by hand.
 - **Storage on the tablet:**
-  - `localStorage` holds small JSON data (groceries, countdowns, settings, the last calendar fetch).
+  - `localStorage` holds small JSON data (to-dos, countdowns, settings, the last calendar fetch).
   - `IndexedDB` holds photos as Blobs.
   - On first run, call `navigator.storage.persist()` so the browser is less likely to evict data.
 - **Hosting:** Cloudflare Pages, serving the static files as-is.
@@ -72,15 +72,15 @@ the-portal/
 │       ├── today.css
 │       ├── countdowns.css    the full-screen countdown editor
 │       ├── calendar.css      the This Week view
-│       ├── groceries.css     the Groceries screen (list + add card, ink strike, typing mode)
 │       ├── photos.css        the Photos screen (header plates, thumbnail grid, two-tap delete)
 │       ├── slideshow.css     the idle slideshow overlay (crossfade layers, Ken Burns keyframes, corner clock)
 │       ├── timer.css         the kitchen timer: top-bar button, setting panel, "Time's up" alert
+│       ├── todos.css         the To Do screen (list + add card, ink strike, typing mode)
 │       └── settings.css      the Settings screen (tabs, sections, sticky Save footer)
 ├── js/
 │   ├── app.js                entry point: FEATURES list → loads each module (isolated), starts the router
 │   ├── config.js             hand-edited DEFAULTS (the Settings screen overrides some; features never import it directly): LOCATION, WEATHER, CALENDAR (feed labels/colors, refresh, daysAhead), PHOTOS (idle minutes, slide/fade seconds, resize), HOME (title), TIMER (presets, alarmSeconds), NIGHT (enabled, hours, dim, wake minutes, slideshow, Fully backlight), AMBIENT (enabled), UPKEEP (reloadAt)
-│   ├── router.js             hash routing (#today, #calendar, #groceries, #photos; Settings is a dialog, not a route). A view's data-nav picks which seal lights up
+│   ├── router.js             hash routing (#today, #calendar, #todos, #photos; Settings is a dialog, not a route). A view's data-nav picks which seal lights up
 │   ├── lib/                  shared helpers with no UI of their own
 │   │   ├── dom.js            el() element builder, icon() sprite helper
 │   │   ├── store.js          localStorage wrapper: namespaced, versioned JSON; remove(), listKeys()
@@ -89,7 +89,6 @@ the-portal/
 │   │   ├── photo-db.js       IndexedDB wrapper: listIds(), listThumbs(), getPhoto(), addPhoto(), deletePhoto(); fires portal:photos-updated
 │   │   ├── photo-resize.js   File → screen-sized JPEG + thumbnail via <img> (EXIF rotation) and canvas, one at a time
 │   │   ├── ics.js            wraps vendor/ical.js: VTIMEZONEs, RRULE/EXDATE/RECURRENCE-ID expansion, all-day → plain events in a date range
-│   │   ├── groceries-data.js the grocery list + frequently-added memory; CATEGORIES, guessCategory(); fires portal:groceries-updated
 │   │   ├── calendar-data.js  fetches /api/calendar, caches, refreshes; getEventsForDay(), getCalendars(), getStatus(); fires portal:calendar-updated
 │   │   ├── dates.js          Intl-based formatting (time, long date, weekday) + local YYYY-MM-DD helpers + "HH:MM" clock times (msUntilClockTime)
 │   │   └── idle.js           onIdle(ms, cb): fires after ms with no touch/key; cb returning false means "ask again later"
@@ -100,14 +99,14 @@ the-portal/
 │       ├── timer.js          kitchen timer seal in the top bar; state, ticking, "Time's up" alert + Web Audio chime; isTimerActive()
 │       ├── timer-panel.js    its setting panel (presets, ±min, Start / Pause / Stop), built by timer.js
 │       ├── weather.js        "The Skies" card, from Open-Meteo: current temp/conditions, today's high/low, 3-day forecast; cached for offline
-│       ├── countdowns.js     countdown data + Today card (next 3 upcoming; past ones hidden)
+│       ├── countdowns.js     countdown data + Today "Days Until" card (next 3 upcoming; past ones hidden)
 │       ├── countdowns-panel.js  full-screen add/edit/delete editor (a <dialog>), opened from the card
 │       ├── today.js          composes the home screen ("today at a glance")
 │       ├── calendar.js       Today's events card (rows fit to the available height; tap → #calendar)
 │       ├── calendar-week.js  "This Week": 7 rolling day columns, all-day bars + timed chips
-│       ├── groceries.js      Groceries screen: list grouped by category, tap to check off, Clear checked (+ Undo)
-│       ├── groceries-add.js  its "Add item" card: field, category picker, quick-add chips (built by groceries.js)
-│       ├── groceries-card.js Today card: count seal + the items to buy (tap → #groceries)
+│       ├── todos.js          To Do screen: two columns of tasks, tap to tick off, Clear done (+ Undo)
+│       ├── todos-add.js      its "Add a task" card: field, quick-add chips (built by todos.js)
+│       ├── todos-card.js     Today card: count seal + the tasks to do (tap → #todos)
 │       ├── photos.js         Photos screen: Add photos (multi-select), thumbnail grid, two-tap delete, Start slideshow
 │       ├── slideshow.js      idle slideshow: two reused <img> layers, crossfade + Ken Burns, corner clock; tap → #today; not at night
 │       ├── night.js          night mode: html.is-night between NIGHT.from/to, tap to brighten, Fully backlight; isNight(), portal:night-changed
@@ -153,7 +152,7 @@ the-portal/
 - Settings changes apply by restarting the app (`location.reload()` after saving), so features read settings once at startup.
 
 ### Storage
-- localStorage keys are namespaced and versioned as `portal:<feature>:v<N>`, for example `portal:groceries:v1`.
+- localStorage keys are namespaced and versioned as `portal:<feature>:v<N>`, for example `portal:todos:v1`.
 - All access goes through `store.js` (`load(key, fallback)` and `save(key, value)`). Never call `localStorage` directly from features.
 - Document each key's data shape in its feature's header comment.
 - Resize photos on upload (canvas, longest edge ≤ 1920px, JPEG about 0.85) before saving them to IndexedDB.
@@ -161,7 +160,7 @@ the-portal/
 ### CSS
 - **No raw colors, font names or magic spacing outside `theme.css`.** Everything uses `var(--…)`.
 - Class names follow BEM-lite: `.card`, `.card__title`, `.card--wide`. State uses `.is-active` and `.is-done` classes or `[data-state]`.
-- Each view's styles live in `css/views/<view>.css`, scoped under that view's section id (for example, `#view-groceries …`).
+- Each view's styles live in `css/views/<view>.css`, scoped under that view's section id (for example, `#view-todos …`).
 - Lay out with Grid and Flexbox. Don't use inline `style=""` except to set a custom property from JS.
 
 ### Performance (the screen never sleeps)
@@ -360,7 +359,7 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
   - **Text and accents:** `--ink-900` text, `--font-body`. Card titles use `--font-display` in `--ink-700` with a thin gold rule underneath.
   - **Modifiers:** named per card for grid placement (`.card--events`, `.card--weather`…). Add `.card--quiet` (lower contrast) when it's needed.
   - **`.tag`:** a small burgundy label pinned over the card's top edge (for example, "Sample" or "Offline"). `.tag--quiet` (gold on night stone) is for normal status, such as the calendar's last update. The Skies (weather) card shows a tag only when offline.
-  - **`.ruled-list`:** rows of at least 52px separated by dashed ink rules, used for events, countdowns and groceries.
+  - **`.ruled-list`:** rows of at least 52px separated by dashed ink rules, used for events, countdowns and to-dos.
   - **`.card__more`:** a right-aligned Cinzel "This week ›" line at the bottom of a tappable card.
 - **Calendar colors:** `--cal-burgundy|forest|gold|sapphire|plum|copper`, picked per feed in `config.js`. JS sets `--event-color` on an event, and `.cal-dot` (a small wax drop), chip edges and all-day bars read it. All are dark enough to carry parchment-colored text.
 - **Wax-seal button (`.seal`):**
@@ -375,8 +374,8 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - **Kitchen timer:** `.timer-button` in the bar, a stopwatch seal (`[data-state]` idle | running | paused | done; when set, the seal is lit and the countdown shows beside it at `--fs-lg`). It opens a compact `.panel` (`.timer-panel`). When it ends, `.timer-alert` (a full-screen `<dialog>`, above the slideshow) shows "Time's up" while a Web Audio chime repeats for `TIMER.alarmSeconds`; any tap stops it. The slideshow won't start while a timer is set.
 - **Inputs (`.field` > `.field__label` + `.field__input`):** a parchment fill with a gold underline (like ink on a ledger line), at least `--tap-min` tall, in `--fs-body` text (24px, which also stops iOS zooming on focus). Focus gets a `--color-focus` ring. Use native `type="date"` for dates. `.form-message` (`.is-error` burgundy, `.is-ok` forest) gives one line of feedback.
 - **Full-screen panel (`<dialog class="panel">` > `.card.panel__sheet`):** an editor opened with `showModal()`. It sits above everything, and Escape closes it. A header holds the icon, a Cinzel title and a close seal (`i-close`). Build it once in JS and reuse it.
-- **Chip (`.chip`):** a parchment pill button, `--tap-min` tall; `.is-selected` gets a gold ring and wash. Used for the grocery category picker and quick-add items.
-- **Count seal (`.count-seal`):** a small burgundy wax drop holding a number, beside a card title (groceries to buy).
+- **Chip (`.chip`):** a parchment pill button, `--tap-min` tall; `.is-selected` gets a gold ring and wash. Used for quick-add tasks, timer presets and place search results.
+- **Count seal (`.count-seal`):** a small burgundy wax drop holding a number, beside a card title (tasks to do).
 - **Text button (`.text-button`):** an underlined Cinzel action ("Edit") that's still `--tap-min` tall.
 - **Typing mode (`body.is-typing`):** while a list-style field has focus on a touch screen, the top bar folds away so the field and its controls stay above the on-screen keyboard. The viewport meta has `interactive-widget=resizes-content` so Android resizes the page for the keyboard; iOS doesn't, which is why the field sits at the top.
 - **Small gold frame (`.gold-frame--small`):** the masthead plaque scaled down, for the slideshow's corner clock.
@@ -398,11 +397,11 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 - Two rows: the gold-framed top bar (every view; it holds the seal nav) and the active view.
 - **Today** (`css/views/today.css`): a 3-column grid (`1.45fr 1fr 1fr`, always `minmax(0, …)`) with 2 rows. The first row is `auto` (the height The Skies needs) and the second gets the rest:
   - **Left:** Events (tall; the whole card opens This Week, and "This week ›" sits at the bottom).
-  - **Top right:** The Skies (weather, titled like the other cards) beside Countdowns (3 compact rows; the whole card is a button that opens the editor).
-  - **Bottom right:** Groceries, a wide card across both columns (a count seal by the title, the items to buy in two columns, "+ N more"; it re-counts what fits when its size changes; the whole card opens #groceries).
+  - **Top right:** The Skies (weather, titled like the other cards) beside Days Until (the countdowns: 3 one-line rows, number then title; the whole card is a button that opens the editor).
+  - **Bottom right:** To Do, a wide card across both columns (a count seal by the title, the tasks to do in two columns, "+ N more"; it re-counts what fits when its size changes; the whole card opens #todos).
 - **Other views** fill the middle row with parchment cards.
 - **Photos** (`#photos`): one card. Header: title + "N photos · size", a status line, "Start slideshow" and "+ Add photos" plates. Body: a scrolling grid of 4:3 thumbnails (`minmax(200px, 1fr)`), each with a 64px delete seal in its corner.
-- **Groceries** (`#groceries`) has no seal: tap the Groceries card on Today to open it, and the Today seal (lit via `data-nav="today"`) to go back. It's the list card (`1.55fr`: two newspaper columns of category groups, 64px rows) beside the "Add item" card (`1fr`: field + add seal, 4×2 category chips, quick-add chips).
+- **To Do** (`#todos`) has no seal: tap the To Do card on Today to open it, and the Today seal (lit via `data-nav="today"`) to go back. It's the list card (`1.55fr`: two newspaper columns of tasks, to do first then done, 64px rows) beside the "Add a task" card (`1fr`: field + add seal, quick-add chips).
 - **This Week** (`#calendar`) has no seal: tap the Events card to open it, and use the "‹ Today" plate or the Today seal (lit via `data-nav="today"`) to go back. It's one card: a header (title, range, legend, back plate) over 7 rolling day columns.
 - **Settings** (`.settings-panel`, a full-screen panel): hold the title in the top bar for `--dur-hold` (it shrinks while held; a quick tap does nothing). Left: section tabs (General, Weather, Calendars, Photos, Night, Backup). Right: the section, with a sticky footer (Reset to defaults · message · Save & restart); Backup has its own buttons.
 
@@ -412,8 +411,9 @@ All tokens live in section 1 of `css/theme.css`. The copy below is for reference
 |---|---|
 | `portal:settings:v1` | Only what differs from `config.js`, every part optional: `{ home: {title}, location: {city, latitude, longitude}, weather: {temperatureUnit}, calendar: {feeds: [{label, color}]}, photos: {idleMinutes, slideSeconds}, night: {enabled, from, to, dim, slideshow}, ambient: {enabled} }`. `idleMinutes: 0` = no automatic slideshow. |
 | `portal:backup:v1` | `{ lastExportAt: ms }`: when a backup was last saved. |
-| `portal:groceries:v1` | `[{ id, text, category, done, addedAt: ms, doneAt: ms\|null }]`. `category` is one of `produce dairy meat pantry frozen household other` (`CATEGORIES` in `lib/groceries-data.js`). |
-| `portal:grocery-history:v1` | `{ "<lowercase name>": { text, category, count, lastAdded: ms } }`. Every add, for quick-add chips and category guesses. Capped at 80 names; the least recently added are forgotten. |
+| `portal:todos:v1` | `[{ id, text, done, addedAt: ms, doneAt: ms\|null }]`. |
+| `portal:todo-history:v1` | `{ "<lowercase text>": { text, count, lastAdded: ms } }`. Every add, for quick-add chips. Capped at 80 tasks; the least recently added are forgotten. |
+| `portal:groceries:v1`, `portal:grocery-history:v1` | Retired. `lib/todos-data.js` moves them into the to-do keys (dropping `category`) and deletes them, on first load and after restoring an older backup. |
 | `portal:timer:v1` | `{ status: "idle"\|"running"\|"paused"\|"done", lastMs, durationMs, endsAt: ms\|null, remainingMs: ms\|null }`. Saved as the end time, so a running timer survives a reload. |
 | `portal:countdowns:v1` | `[{ id, title, date: "YYYY-MM-DD", emoji }]`. `emoji` is `""` for none. Past dates are hidden from Today but kept, so they can be re-dated or deleted. |
 | `portal:calendar-cache:v1` | `{ fetchedAt, calendars: [{ index, sourceName }], events: [{ key, calendar, title, location, allDay, start: ms, end: ms }] }`. Parsed events from yesterday to `daysAhead` (14) days out, not raw ICS (which can be megabytes). |

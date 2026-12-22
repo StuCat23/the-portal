@@ -41,7 +41,7 @@ You don't need to set these up; they're built in. Times are set in `js/config.js
    Save to Files**.
 
 > **Don't remove the icon.** On iPad, deleting the Home Screen icon also deletes
-> the app's data: grocery list, countdowns and photos.
+> the app's data: to-do list, countdowns and photos.
 
 ### 2. Never auto-lock
 **Settings → Display & Brightness → Auto-Lock → Never.**

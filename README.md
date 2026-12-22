@@ -8,7 +8,7 @@ a little drifting candle-lit dust.
 It's a plain HTML, CSS and JavaScript web app: no framework, no build step and no
 logins. Everything is meant to be read and tweaked by hand.
 
-**Status:** Complete: the app shell, weather and countdowns, calendar, groceries, photos, a Settings screen with backup and restore, and everything for running on the wall. It installs to the home screen, opens offline, dims at night and reloads itself nightly.
+**Status:** Complete: the app shell, weather and countdowns, calendar, a to-do list, photos, a Settings screen with backup and restore, and everything for running on the wall. It installs to the home screen, opens offline, dims at night and reloads itself nightly.
 
 ---
 
@@ -17,11 +17,11 @@ logins. Everything is meant to be read and tweaked by hand.
 | Feature | Status |
 |---|---|
 | **App shell**: a slim gold-framed top bar (your home's title, wax-seal buttons for Today, Photos and a kitchen timer, the date and time), night-stone background, candle glow, dust motes | ✅ Built |
-| **Today at a glance**: Events, Weather, Countdowns and Groceries cards | ✅ Built |
+| **Today at a glance**: Events, The Skies (weather), Days Until (countdowns) and To Do cards | ✅ Built |
 | **Weather**: current °F and conditions, today's high/low, 3-day forecast, hand-drawn icons, works offline | ✅ Built |
-| **Countdowns**: the next 3 on Today ("12 days until 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
+| **Countdowns**: the next 3 on Today's "Days Until" card ("12 │ 🏖️ Beach Trip"), with a full-screen editor to add, edit and delete them | ✅ Built |
 | **Calendar**: one or more iCloud calendars, color-coded. Today's events on the Today screen; tap for a 7-day **This Week** view. Repeating events, all-day events and time zones handled; works offline | ✅ Built |
-| **Grocery list**: grouped by category, tap to check off (an ink line strikes it through), Clear checked with Undo, quick-add chips for frequent items, item count on Today | ✅ Built |
+| **To-do list**: tap to tick off (an ink line strikes it through), Clear done with Undo, quick-add chips for frequent tasks, task count on Today. It replaced the grocery list; old grocery items move across as to-dos | ✅ Built |
 | **Photo slideshow**: add photos from the tablet's library (shrunk to screen size and stored on the tablet), delete them from a thumbnail grid; after 3 idle minutes a full-screen slideshow with slow crossfades, a gentle zoom and a gold-framed corner clock | ✅ Built |
 | **Wall-ready**: home-screen install, offline mode, night mode, keep-awake, nightly reload, "Sign-in expired" notice | ✅ Built |
 | **Settings** (hold the title): title, town and °F/°C, calendar names and colors, slideshow timing, night mode, background effects. **Backup and restore** of everything, photos included | ✅ Built |
@@ -65,7 +65,7 @@ All the app's data lives on the tablet, and on an iPad **removing the
 home-screen icon deletes it**. Save a backup now and then:
 
 1. **Settings → Backup → Save a backup.** With **Include photos** on, the file
-   holds everything: settings, the grocery list and its quick-add memory,
+   holds everything: settings, the to-do list and its quick-add memory,
    countdowns, the timer and every photo.
 2. On a tablet, the share sheet opens: choose **Save to Files** (iCloud Drive
    or Google Drive is a good place), or AirDrop or email it to yourself. On a
@@ -273,17 +273,16 @@ the-portal/
 │       ├── today.css       "Today at a glance" grid and its cards
 │       ├── countdowns.css  The full-screen countdown editor
 │       ├── calendar.css    The This Week view
-│       ├── groceries.css   The Groceries screen
 │       ├── photos.css      The Photos screen
 │       ├── slideshow.css   The idle slideshow
-│       └── timer.css       The kitchen timer
+│       ├── timer.css       The kitchen timer
+│       └── todos.css       The To Do screen
 ├── js/
 │   ├── app.js              Entry point: loads each feature, then starts the router
 │   ├── config.js           The defaults: location, temperature unit, refresh times, night hours, reload time (the Settings screen overrides some)
-│   ├── router.js           Switches views from the URL hash (#today, #calendar, #groceries, #photos)
+│   ├── router.js           Switches views from the URL hash (#today, #calendar, #todos, #photos)
 │   ├── lib/
 │   │   ├── calendar-data.js  Fetches, caches and serves calendar events (no UI)
-│   │   ├── groceries-data.js The grocery list, categories and quick-add memory (no UI)
 │   │   ├── photo-db.js     Photos stored on the tablet (IndexedDB)
 │   │   ├── photo-resize.js Shrinks photos to screen size when they're added
 │   │   ├── idle.js         Notices when nobody has touched the screen for a while
@@ -292,7 +291,8 @@ the-portal/
 │   │   ├── settings.js     config.js defaults + Settings-screen changes (features read settings here)
 │   │   ├── backup.js       Packs and restores everything in one backup file
 │   │   ├── dom.js          el() and icon() helpers for building the page safely
-│   │   └── store.js        localStorage wrapper (portal:* keys)
+│   │   ├── store.js        localStorage wrapper (portal:* keys)
+│   │   └── todos-data.js   The to-do list and its quick-add memory (no UI)
 │   ├── vendor/
 │   │   └── ical.js         Mozilla's iCalendar library, v2.2.1 (MPL-2.0, unmodified)
 │   └── features/
@@ -304,9 +304,9 @@ the-portal/
 │       ├── countdowns-panel.js  Full-screen add/edit/delete editor
 │       ├── calendar.js     Today's events card
 │       ├── calendar-week.js  The 7-day This Week view
-│       ├── groceries.js    The Groceries screen (list, check off, Clear checked)
-│       ├── groceries-add.js  Its "Add item" card (categories, quick-add chips)
-│       ├── groceries-card.js The Groceries card on Today
+│       ├── todos.js        The To Do screen (list, tick off, Clear done)
+│       ├── todos-add.js    Its "Add a task" card (quick-add chips)
+│       ├── todos-card.js   The To Do card on Today
 │       ├── photos.js       The Photos screen (add, thumbnails, delete)
 │       ├── slideshow.js    The idle slideshow
 │       ├── night.js        Night mode (darker colors, dimming, tap to brighten)
@@ -335,7 +335,7 @@ Planned additions are listed in `CLAUDE.md`.
   `init(root)` and, optionally, `onShow()` / `onHide()`. To add one, create the file
   and add a line to the `FEATURES` list in `js/app.js`:
   ```js
-  { name: 'groceries', root: '#view-groceries', view: 'groceries' },
+  { name: 'todos', root: '#view-todos', view: 'todos' },
   ```
   Each feature starts in isolation: if one throws, the rest keep working.
 - **Data** stays on the tablet: small data in `localStorage` (keys like
@@ -345,7 +345,7 @@ Planned additions are listed in `CLAUDE.md`.
   forecast with an **Offline** tag. If nothing has been saved yet, it shows a
   friendly message and retries every 5 minutes.
 - **Countdowns:**
-  - **Opening the editor:** tap the Countdowns card. The left side lists every
+  - **Opening the editor:** tap the Days Until card. The left side lists every
     countdown; tap one to edit it, or tap **+ New countdown**.
   - **Fields:** a title, a date (the tablet's own date picker) and an optional
     emoji. Pick one of the quick emoji or type any other in the box.
@@ -369,28 +369,26 @@ Planned additions are listed in `CLAUDE.md`.
   - **Reading .ics files:** `js/lib/ics.js` uses Mozilla's ical.js for the tricky
     parts: repeating events, skipped dates, edited single occurrences, all-day
     and multi-day events, and time zones.
-- **Groceries:**
-  - **Opening it:** tap the Groceries card on Today. Go back with the Today seal.
+- **To Do:**
+  - **Opening it:** tap the To Do card on Today. Go back with the Today seal.
   - **Adding:** type in the box at the top right and press Enter (or the green
-    seal). The keyboard stays up for the next item, and the top bar folds
+    seal). The keyboard stays up for the next task, and the top bar folds
     away while typing so nothing hides behind the keyboard. Enter on an empty
     box closes the keyboard.
-  - **Categories:** guessed as you type ("bananas" → Produce, "ice cream" →
-    Frozen), from what you chose last time or a small word list. Tap a
-    category to change it. To teach it new words, edit `KEYWORDS` and
-    `PHRASES` in `js/lib/groceries-data.js`.
   - **Quick add:** everything you add is remembered with a count; the most
-    frequent items not already on the list appear as one-tap chips. While
+    frequent tasks not already on the list appear as one-tap chips. While
     typing, they narrow to matches. **Edit** lets you forget one.
-  - **Checking off:** tap an item and an ink line strikes it through; tap
-    again to undo. Checked items stay in place until you leave the screen,
+  - **Ticking off:** tap a task and an ink line strikes it through; tap
+    again to undo. Done tasks stay in place until you leave the screen,
     so the list doesn't jump under your finger.
-  - **Clear checked:** removes the ticked items, then turns into **Undo
+  - **Clear done:** removes the ticked tasks, then turns into **Undo
     clear** for 6 seconds.
   - **Duplicates:** adding something that's already on the list does nothing
-    (and says so); adding something that was checked off un-checks it.
-  - **On Today:** the card shows how many items are left to buy and the
-    first few; tap it to open the list.
+    (and says so); adding something that was ticked off un-ticks it.
+  - **On Today:** the card shows how many tasks are left and the first few;
+    tap it to open the list.
+  - **From groceries:** this list replaced a grocery list. Grocery items (and
+    older backups) move across as to-dos automatically; categories are dropped.
 - **Top bar and kitchen timer:**
   - **Title:** change `HOME.title` in `js/config.js` (it shows on every screen).
   - **Timer:** tap the stopwatch seal in the top bar, pick a preset or adjust with
