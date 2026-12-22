@@ -320,8 +320,11 @@ body.is-paused .mote { animation-play-state: paused; }
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: var(--space-4);
+  /* Top: ADD the inset rather than max() it. On iPad the status bar (time,
+     Wi-Fi, battery) can't be hidden in a home-screen app, and with
+     black-translucent it sits over the page; the inset is its height. */
   padding:
-    max(var(--space-4), env(safe-area-inset-top))
+    calc(var(--space-4) + env(safe-area-inset-top))
     max(var(--space-5), env(safe-area-inset-right))
     max(var(--space-5), env(safe-area-inset-bottom))
     max(var(--space-5), env(safe-area-inset-left));
@@ -801,7 +804,7 @@ button.seal:active { transform: scale(0.94); }
   max-height: none;
   margin: 0;
   padding:
-    max(var(--space-5), env(safe-area-inset-top))
+    calc(var(--space-5) + env(safe-area-inset-top))   /* clear the iPad status bar, as .app does */
     max(var(--space-5), env(safe-area-inset-right))
     max(var(--space-5), env(safe-area-inset-bottom))
     max(var(--space-5), env(safe-area-inset-left));
