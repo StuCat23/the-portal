@@ -4,7 +4,7 @@
    Layout at 1180 × 820 (landscape):
 
      ┌────────────┬───────────┬────────────┐
-     │            │ The Skies │ Countdowns │
+     │            │ The Skies │ Days Until │
      │   Events   ├───────────┴────────────┤
      │            │       Groceries        │
      └────────────┴────────────────────────┘
@@ -196,9 +196,8 @@
 }
 
 
-/* ---- Countdowns (js/features/countdowns.js) ----
-   Compact rows so 3 fit beside The Skies:   12 │ days until
-                                                │ 🏖️ Beach Trip
+/* ---- Days Until: countdowns (js/features/countdowns.js) ----
+   One line per countdown:   12 │ 🏖️ Beach Trip
    The whole card is a button that opens the editor. */
 
 .card--countdowns {
@@ -208,10 +207,7 @@
 }
 .card--countdowns:active { transform: scale(0.985); }
 
-.countdown-list > li {
-  min-height: 0;
-  padding: 2px 0;
-}
+.countdown-list > li { min-height: 52px; }
 
 .countdown__days {
   flex: none;
@@ -226,19 +222,9 @@
 }
 .countdown.is-today .countdown__days { font-size: var(--fs-sm); }
 
-.countdown__label {
+.countdown__title {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-.countdown__unit {
-  font-size: var(--fs-sm);
-  font-style: italic;
-  color: var(--ink-500);
-}
-.countdown__title {
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -254,7 +240,7 @@
 
 
 /* ---- Groceries (js/features/groceries-card.js) ----
-   A wide card under The Skies and Countdowns: the items fill two columns,
+   A wide card under The Skies and Days Until: the items fill two columns,
    row by row, so the card can still measure how many fit by height. */
 
 .card--groceries {

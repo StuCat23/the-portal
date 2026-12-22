@@ -1,9 +1,9 @@
 /* ==========================================================================
    features/countdowns.js: countdown data + the Today card
    --------------------------------------------------------------------------
-   The Today card shows the next 3 upcoming countdowns, soonest first:
-       12 │ days until
-          │ 🏖️ Beach Trip
+   The Today card ("Days Until") shows the next 3 upcoming countdowns,
+   soonest first:     12 │ 🏖️ Beach Trip
+                   Today │ 🎄 Christmas
    Countdowns whose date has passed are hidden from the card automatically.
    They stay in the editor, faded, so you can re-date or delete them.
 
@@ -117,21 +117,9 @@ function renderRow(countdown) {
     countdown.title,
   );
 
-  if (days === 0) {
-    return el('li', { class: 'countdown is-today' },
-      el('span', { class: 'countdown__days' }, 'Today'),
-      el('span', { class: 'countdown__label' },
-        el('span', { class: 'countdown__unit' }, 'it\'s finally'),
-        title,
-      ),
-    );
-  }
-
-  return el('li', { class: 'countdown' },
-    el('span', { class: 'countdown__days' }, String(days)),
-    el('span', { class: 'countdown__label' },
-      el('span', { class: 'countdown__unit' }, days === 1 ? 'day until' : 'days until'),
-      title,
-    ),
+  // The card's title ("Days Until") says what the number means.
+  return el('li', { class: days === 0 ? 'countdown is-today' : 'countdown' },
+    el('span', { class: 'countdown__days' }, days === 0 ? 'Today' : String(days)),
+    title,
   );
 }
