@@ -4,10 +4,10 @@
    Layout at 1180 × 820 (landscape):
 
      ┌────────────┬───────────┬────────────┐
-     │            │  Weather  │            │
-     │   Events   ├───────────┤  Groceries │
-     │            │ Countdowns│            │
-     └────────────┴───────────┴────────────┘
+     │            │ The Skies │ Countdowns │
+     │   Events   ├───────────┴────────────┤
+     │            │       Groceries        │
+     └────────────┴────────────────────────┘
 
    Uses only tokens from theme.css.
    ========================================================================== */
@@ -16,11 +16,11 @@
   display: grid;
   /* minmax(0, …) keeps the ratios exact instead of letting content widen a column */
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
-  /* Weather takes the height its content needs; Countdowns gets the rest. */
+  /* The top row is as tall as The Skies needs; Groceries gets the rest. */
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
-    "events weather   groceries"
-    "events countdown groceries";
+    "events weather   countdown"
+    "events groceries groceries";
   gap: var(--gutter);
 }
 #view-today[hidden] { display: none; }
@@ -103,7 +103,6 @@
 .card--weather {
   --wx-fill: var(--parchment-50);   /* cloud fill in the weather icons */
   font-variant-numeric: lining-nums; /* even-height digits (Cormorant defaults to old-style) */
-  padding-top: var(--space-5);       /* no heading: this keeps the reading clear of the pinned city tag */
   padding-bottom: var(--space-3);
 }
 
@@ -198,12 +197,11 @@
 
 
 /* ---- Countdowns (js/features/countdowns.js) ----
-   Compact rows so 3 fit:   12 │ days until
-                               │ 🏖️ Beach Trip
+   Compact rows so 3 fit beside The Skies:   12 │ days until
+                                                │ 🏖️ Beach Trip
    The whole card is a button that opens the editor. */
 
 .card--countdowns {
-  padding-top: var(--space-4);       /* tighter, like Weather, so 3 rows fit */
   padding-bottom: var(--space-3);
   cursor: pointer;
   transition: transform var(--dur-press) var(--ease-out);
@@ -255,7 +253,9 @@
 }
 
 
-/* ---- Groceries (js/features/groceries-card.js) ---- */
+/* ---- Groceries (js/features/groceries-card.js) ----
+   A wide card under The Skies and Countdowns: the items fill two columns,
+   row by row, so the card can still measure how many fit by height. */
 
 .card--groceries {
   cursor: pointer;
@@ -278,6 +278,13 @@
   letter-spacing: 0;
   color: var(--ink-500);
 }
+
+.grocery-peek {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-6);
+}
+.grocery-peek__more { grid-column: 1 / -1; }
 
 .grocery-peek__emoji { flex: none; width: 1.4em; text-align: center; }
 .grocery-peek__text {

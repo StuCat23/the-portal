@@ -3,7 +3,8 @@
    --------------------------------------------------------------------------
    Shows how many items are left to buy (a burgundy count seal in the
    header) and lists them, oldest first, as many as fit; the last line
-   becomes "+ N more". Tapping the card opens the Groceries screen.
+   becomes "+ N more". It re-counts when the card changes size.
+   Tapping the card opens the Groceries screen.
 
    Reads/writes: through lib/groceries-data.js (portal:groceries:v1).
    Depends on: lib/groceries-data.js, lib/dom.js.
@@ -28,6 +29,16 @@ export function init(card) {
 
   document.addEventListener('portal:groceries-updated', render);
   render();
+
+  // The card's height depends on the cards above it (The Skies, Countdowns),
+  // which grow once their data arrives, so count the rows again when it changes.
+  // The body's size is set by the grid, not its rows, so this can't loop.
+  let lastHeight = 0;
+  new ResizeObserver(() => {
+    if (body.clientHeight === lastHeight) return;
+    lastHeight = body.clientHeight;
+    render();
+  }).observe(body);
 }
 
 export function onShow() { render(); }

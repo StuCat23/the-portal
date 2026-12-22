@@ -10,7 +10,7 @@
    back, and when the screen wakes with data older than the refresh time.
 
    Offline / failures: the last good forecast is cached in localStorage
-   and shown with an "Offline" tag. It only counts as usable if it covers
+   and shown with an "Offline" tag (no tag while all is well). It only counts as usable if it covers
    today and was fetched for the current location. With no usable cache,
    the card shows a friendly message instead of numbers.
 
@@ -87,7 +87,7 @@ function describe(code, isDay = true) {
 export function init(cardEl) {
   root = cardEl;
   body = root.querySelector('.card__body');
-  status = el('span', { class: 'tag tag--quiet' });
+  status = el('span', { class: 'tag' });
   status.hidden = true;
   root.append(status);
 
@@ -226,8 +226,7 @@ function render(cache, { offline }) {
     el('ul', { class: 'weather__forecast', 'aria-label': '3-day forecast' }, forecastDays),
   );
 
-  const updated = formatTime(new Date(cache.fetchedAt));
-  setStatus(offline ? `Offline · ${updated}` : `${LOCATION.city} · ${updated}`, offline);
+  setStatus(offline ? `Offline · ${formatTime(new Date(cache.fetchedAt))}` : '');
 }
 
 function renderUnavailable() {
@@ -238,11 +237,11 @@ function renderUnavailable() {
       el('p', { class: 'card__note' }, 'Couldn\'t reach the weather service. Trying again shortly.'),
     ),
   );
-  setStatus('Offline', true);
+  setStatus('Offline');
 }
 
-function setStatus(text, offline) {
+// The burgundy tag only appears when offline; '' hides it.
+function setStatus(text) {
   status.textContent = text;
-  status.classList.toggle('tag--quiet', !offline);
-  status.hidden = false;
+  status.hidden = !text;
 }
